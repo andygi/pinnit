@@ -46,7 +46,7 @@
 - **Accepted defaults:** optional guest lists, read-only sharing, user-initiated migration, posts/pages plus WooCommerce only when installed, data retained on deactivation, and permanent uninstall cleanup only by explicit choice. These choices do not settle migration of guest-owned rows.
 - **Remaining product decisions:** privacy/export/erase details, multisite storage/support, guest-row migration rules, legacy alias period, and minimum WordPress/PHP/database versions. Shortcodes remain part of the compatibility direction in the plan.
 - **Runtime baselines:** not captured. PHP CLI is unavailable in this environment; Docker is present. No tests, plugin build, WordPress environment, or production performance measurements have been run in this Phase 0 turn.
-- **Dependency/license/security audit:** not complete. The version inventory above must not be used as evidence that packages are safe, unsafe, or legally reusable.
+- **Dependency/license/security audit:** legacy version and metadata inventory is recorded, but no package/library/asset is approved for Pinnit reuse. Check current advisories, maintenance, supported runtimes, and license/provenance for the dependencies actually selected; the inventory is not evidence that any legacy package is safe, unsafe, or legally reusable.
 - **New repository:** the user created the GitHub remote. It currently contains planning documents only; plugin scaffold/code remains behind the remaining Phase 0 decisions. The local checkout is `/Users/test/lavori/github/pinnit/pinnit-repo/`.
 
 ## User-approved product defaults
