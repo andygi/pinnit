@@ -41,7 +41,7 @@ Schema version is tracked in the `pinnit_schema_version` option. `Schema::instal
 
 ## Legacy migration contract (GD Mylist → Pinnit)
 
-- **User-initiated only.** v1 exposes it as a WP-CLI command (`wp pinnit migrate-legacy`); Phase 2 adds the admin-screen trigger. Nothing runs on activation.
+- **User-initiated only.** Phase 1 exposes authenticated-user migration through WP-CLI (`wp pinnit migrate-legacy`). Guest rows are imported only through the browser-bound admin flow planned for Phase 2, where the matching legacy cookie and Pinnit guest token are available together. Nothing runs on activation.
 - **Source validation first:** the service verifies the legacy table exists with the expected columns (`id`, `item_id`, `user_id`, `insert_date`); any mismatch aborts with a structured `WP_Error` before touching data.
 - **Read-only against the source:** only `SELECT` statements are issued against `{prefix}gd_mylist`; the source is never modified, locked, or dropped, and failures preserve it.
 - **Mapping rules:**

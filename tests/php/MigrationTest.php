@@ -10,6 +10,7 @@ namespace Pinnit\Tests;
 use Pinnit\Identity;
 use Pinnit\Migration;
 use Pinnit\Repository;
+use Pinnit\Settings;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -233,6 +234,48 @@ class MigrationTest extends TestCase {
 
 		$this->assertSame( 'complete', $result['status'] );
 		$this->assertSame( 0, $result['imported'], 'Rows before the resume point are not re-imported.' );
+	}
+
+	public function test_failed_partial_migration_preserves_progress_and_retries_failed_row(): void {
+		register_post_type(
+			'book',
+			array(
+				'public' => true,
+			)
+		);
+		$book_id = self::factory()->post->create( array( 'post_type' => 'book' ) );
+
+		$table       = $this->create_legacy_table(
+			array(
+				array(
+					'item_id' => (string) $this->post_a,
+					'user_id' => (string) $this->user_id,
+				),
+				array(
+					'item_id' => (string) $book_id,
+					'user_id' => (string) $this->user_id,
+				),
+			)
+		);
+		$source_rows = $this->legacy_row_count( $table );
+
+		$failed = Migration::run();
+		$this->assertSame( 'failed', $failed['status'] );
+		$this->assertSame( 1, $failed['last_id'], 'The failed row remains eligible while prior progress is retained.' );
+		$this->assertSame( 1, $failed['imported'] );
+		$this->assertSame( $source_rows, $this->legacy_row_count( $table ), 'Failure leaves the source table untouched.' );
+
+		Settings::save(
+			array(
+				'allowed_post_types' => array( 'post', 'page', 'book' ),
+			)
+		);
+		$retried = Migration::run();
+		$this->assertSame( 'complete', $retried['status'] );
+		$this->assertSame( 1, $retried['imported'] );
+		$this->assertSame( 0, $retried['skipped_dupe'], 'Retry resumes after the last successfully processed row.' );
+		$this->assertSame( 2, Repository::count_items( \Pinnit\Owner::from_user( $this->user_id ) ) );
+		$this->assertSame( $source_rows, $this->legacy_row_count( $table ), 'Retry continues to leave the source table untouched.' );
 	}
 
 	public function test_status_defaults_to_idle(): void {

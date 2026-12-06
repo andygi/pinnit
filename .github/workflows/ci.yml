@@ -61,6 +61,19 @@ jobs:
 
   php-tests:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - wordpress: 'WordPress/WordPress#6.6.2'
+            php: '8.3'
+            mariadb: '10.11'
+            label: minimum
+          - wordpress: 'WordPress/WordPress#7.1.5'
+            php: '8.5'
+            mariadb: '10.11'
+            label: current
+    name: PHP integration (${{ matrix.label }})
     steps:
       - name: Check out source
         uses: actions/checkout@v4
@@ -81,6 +94,12 @@ jobs:
         with:
           php-version: '8.3'
           tools: composer:v2
+
+      - name: Select WordPress and PHP matrix versions
+        run: |
+          echo "WP_ENV_CORE=${{ matrix.wordpress }}" >> "$GITHUB_ENV"
+          echo "WP_ENV_PHP_VERSION=${{ matrix.php }}" >> "$GITHUB_ENV"
+          echo "WP_ENV_MARIADB_VERSION=${{ matrix.mariadb }}" >> "$GITHUB_ENV"
 
       - name: Install locked JavaScript dependencies
         run: pnpm install --frozen-lockfile

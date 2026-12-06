@@ -21,7 +21,7 @@ Phase 0 exit criteria are met. All implementation happens in the clean Pinnit re
 - [x] Security boundaries are enforced in the data/API layer, not only UI.
 - [x] Migrations are repeatable and non-destructive on failure; deactivation retains data.
 - [x] Schema, identity, lifecycle, multisite, and migration decisions are documented and tested.
-- [x] Clean install, upgrade, migration, and rollback scenarios have automated coverage.
+- [x] Clean install, upgrade, and partial migration failure/retry scenarios have automated coverage; a failed migration preserves source rows and resumes from the failed row.
 - [x] CI supports the agreed minimum and current WordPress/PHP matrix; dependency and license checks run.
 
 ## Evidence (recorded 2026-12-06)
@@ -30,17 +30,19 @@ Phase 0 exit criteria are met. All implementation happens in the clean Pinnit re
 - Bootstrap `pinnit.php` v0.2.0: guarded constants, activation → `Schema::install()`, no-op deactivation, direct-access guards on executable PHP entry points (`pinnit.php`, `uninstall.php`).
 - Identity: owner derived server-side (`get_current_user_id()`); guests hold an opaque 32-byte cookie token (`pinnit_guest_token`, HttpOnly/Secure/SameSite=Lax) whose SHA-256 hash is the only stored reference; shared lists resolve to read-only owners (`Owner::is_read_only()`).
 - Repository/queries: all table names and values go through `$wpdb->prepare` (including `%i` placeholders); structured `WP_Error` codes with HTTP status data; post-type allowlist enforced at the data layer.
-- Migration: user-initiated only (WP-CLI `wp pinnit migrate-legacy` in Phase 1; admin UI deferred to Phase 2); source schema validated via `SHOW TABLES`/`DESCRIBE`; guest rows imported only with the matching legacy cookie value; resumable via `last_id`; source data never modified; counters are per-run and status persisted in `pinnit_legacy_migration`.
+- Migration: user-initiated only (WP-CLI `wp pinnit migrate-legacy` imports authenticated-user rows in Phase 1; browser-bound guest import is deferred to the Phase 2 admin UI); source schema validated via `SHOW TABLES`/`DESCRIBE`; guest rows require both the matching legacy cookie and current Pinnit guest token; resumable via `last_id`; source data never modified; failed rows remain retryable and status persists in `pinnit_legacy_migration`.
 - Uninstall is opt-in via `pinnit_settings.delete_on_uninstall`; deactivation drops nothing.
-- Tests: PHPUnit 9.6 + wp-phpunit ~6.6.0 against the wp-env tests container (WP 6.6.2 / PHP 8.3 / MariaDB 10.11). `TestCase` removes the suite's temporary-table filters so real `dbDelta` DDL is exercised, and resets schema per test.
+- Tests: PHPUnit 9.6 + wp-phpunit ~6.6.0 against wp-env at both the minimum (WP 6.6.2 / PHP 8.3 / MariaDB 10.11) and current (WP 7.1.5 / PHP 8.5 / MariaDB 10.11) matrix pairs. `TestCase` removes the suite's temporary-table filters so real `dbDelta` DDL is exercised, and resets schema per test.
 - Tooling: pnpm pinned via `packageManager`; `composer.lock` committed; `vendor/` gitignored. Composer scripts: `test`, `lint` (both PHPCS rulesets: strict runtime + relaxed tests), `lint:tests`, `lint:fix`. pnpm scripts: `lint:php` (syntax via wp-env fallback), `lint:php:standards` (PHPCS via the composer:2 Docker image — the host has no PHP CLI), `test:php` (PHPUnit inside the wp-env tests container).
-- CI (`.github/workflows/ci.yml`): `checks` job now runs `composer validate`, `composer install` (frozen lockfile by default), `composer lint` (both rulesets), `composer audit`, plus the existing pnpm lint/audit/license steps. New `php-tests` job installs locked JS+PHP deps, starts wp-env, and runs PHPUnit inside the tests container, mirroring the local command.
+- CI (`.github/workflows/ci.yml`): `checks` job runs `composer validate`, locked Composer installation, both PHPCS rulesets, `composer audit`, plus pnpm lint/audit/license steps. The `php-tests` job runs PHPUnit against the minimum pair (WordPress 6.6.2 / PHP 8.3) and current pair (WordPress 7.1.5 / PHP 8.5), using wp-env matrix environment variables.
 
 ### Commands run and results (this phase, final state)
 
 - `docker run --rm -v "$PWD:/app" -w /app composer:2 composer lint` → both PHPCS rulesets pass (0 errors, 0 warnings after phpcbf; 14 auto-fixable violations fixed: 2 runtime alignment, 12 quote-style in `tests/php/wp-tests-config.php`).
-- `pnpm test:php` → `OK (37 tests, 138 assertions)`.
+- `pnpm test:php` on the minimum pair → `OK (38 tests, 147 assertions)`.
+- `WP_ENV_CORE='WordPress/WordPress#7.1.5' WP_ENV_PHP_VERSION='8.5' WP_ENV_MARIADB_VERSION='10.11' pnpm test:php` → `OK (38 tests, 147 assertions)`.
 - `pnpm lint:php` → syntax check passes for every PHP file (40 files checked in the wp-env cli container).
 - `pnpm lint:js` → exit 0.
+- `docker run --rm -v "$PWD:/app" -w /app composer:2 composer lint` → both PHPCS rulesets pass (0 errors, 0 warnings).
 - `docker run ... composer:2 composer validate --no-check-publish && composer audit` → composer.json valid; no security advisories in the Composer lock.
-- Known gaps, deliberately deferred: PHPUnit on CI currently pins WP 6.6.2 / PHP 8.3 (the agreed minimum); a "current WordPress/current PHP" leg of the matrix and a composer-autoload smoke test land with the Phase 2/3 work when the current target is re-confirmed. Migration has a CLI trigger only; the admin-initiated UI is Phase 2.
+- Known gaps, deliberately deferred: the browser-bound admin trigger for guest-list migration and a Composer autoload smoke test land with Phase 2/3 work. Recheck the current matrix versions before release.
