@@ -1,0 +1,55 @@
+# Phase 0 findings — local legacy audit
+
+**Status:** partial; source inventory only. This records facts observed in the current checkout on 2026-12-06. It does not establish which exact version was reviewed or closed by WordPress.org, and it does not attribute any closure to these findings.
+
+## Repository baseline
+
+- Current checkout is the existing `gd-mylist` repository, on branch `master`, with origin `https://github.com/andygi/gd-mylist.git`; latest local commit is `5d83c4d` (`update README and update husky`).
+- The legacy repository ignores its local `.codex/` planning directory and `AGENTS.md`. These plan documents are published here under `planning/`; the legacy repository remains untouched.
+- This confirms why the new project must use a separate clean Git repository. Do not change this checkout's remote or push Pinnit code here.
+
+## Legacy data and identity surfaces
+
+| Surface | Observed legacy value/behavior | Migration implication to decide |
+| --- | --- | --- |
+| Database table | `$wpdb->prefix . 'gd_mylist'` | Import only after validating table/schema and selected site's prefix.
+| Columns | `id` auto increment; `item_id` and `user_id` are `varchar(15)`; `insert_date` timestamp | Check malformed IDs and duplicate `(user_id,item_id)` rows before new constraints.
+| Index/engine | Primary key on `id`; index only on `item_id`; MyISAM, `utf8`; no owner/item unique constraint | Decide whether/how to transform storage and charset; test migration at scale.
+| Stored setting | Option key `gd_mylist_settings`; defaults include anonymous access, automatic button, Font Awesome, icon classes | Map supported settings explicitly; do not copy all options blindly. Admin registers several individual setting fields too, so inspect real option rows during migration design.
+| Guest identity | Cookie `gb_mylist_guest`, set for 30 days; code generates a guest ID using `rand()` | Define whether Pinnit imports guest-owned rows at all; do not trust this cookie as a secure Pinnit credential.
+| Logged-in identity | Current WordPress user ID | Preserve ownership only when mapping rules are verified.
+| Deactivation/uninstall | Deactivation drops `gd_mylist`; `lib/uninstall.php` contains invalid-looking SQL and is not registered from the bootstrap | Do not deactivate the legacy plugin during migration tests on valuable data. Design retention and explicit uninstall separately.
+
+## Public integration and user flows
+
+- Shortcodes: `[show_gd_mylist_btn]` (optional `item_id`) and `[show_gd_mylist_list]` (options `share_list`, `show_count`).
+- Theme actions: `gd_mylist_btn` and `gd_mylist_list`; automatic content integration uses `the_content` filter.
+- AJAX actions: `gd_add_mylist` and `gd_remove_mylist`, each registered for logged-in and nopriv requests. The browser sends `itemId`, `userId`, and a `gd_mylist` nonce. The PHP handlers accept the posted owner ID. A nonce alone does not establish ownership.
+- Guest cookie identity is used when anonymous lists are enabled; saved list reads include only published posts. The documented item types include posts/pages and WooCommerce products.
+- Share URLs accept a `?wish={id}` parameter; the code also parses `wish_{id}` from the request URI. Template links expose the list identifier in social/share URLs. The intended privacy/guest-sharing semantics need a product decision.
+- Frontend selectors/global IDs include `.js-item-mylist`, `.js-gd-add-mylist`, `.js-gd-remove-mylist`, `.gd-mylist-box`, `#mylist_btn_{id}`, `#myList_list`, and `myListData` / `myListButton{id}` globals. CSS/template integrations should be considered only if the product promises compatibility.
+- Settings page is under `Settings > GD Mylist`; controls cover guest access, automatic button insertion, Font Awesome loading, and add/remove/loading icon classes.
+
+## Implementation and operational observations
+
+- Current bootstrap header says version `1.1.1`; `readme.txt` stable tag says `1.1.1`, requires WordPress `3.9.0` and PHP `5.6.32`, and says tested through WordPress `5.6`. Travis lists PHP `5.6`, `7.0`, `7.1`, and `7.2`. These are legacy declarations, not recommendations for Pinnit.
+- `package.json`/lock are npm-era (`package-lock.json`, lockfile v2). Locked direct JS packages observed: Font Awesome Free `5.15.4`, Gulp `4.0.2`, gulp-clean-css `4.3.0`, gulp-copy `4.0.1`, gulp-rm `2.0.0`, gulp-uglify `3.0.2`, Husky `7.0.2`, lodash.template `4.5.0`. Handlebars `4.0.12` is vendored in `lib/`. PHPUnit lock is `7.0.0`. This is an inventory only; no current advisory/license scan was run.
+- The package metadata declares ISC while the plugin readme says GPLv2 or later; there is no top-level LICENSE file. The intended Pinnit license and the provenance/license terms for all retained assets/libraries must be confirmed.
+- `gd-mylist.php` defines unnamespaced global classes/constants and has no direct-access guard. The JS reads per-button globals with `eval()` and fetches templates at runtime. Asset registration/enqueueing is hooked to `init`; verify exact page impact with a running site before making performance claims.
+- The add/remove DB queries use `$wpdb->prepare()`, while `gd_dbQuery::isInMylist()` concatenates item/user values into SQL. This is a source observation, not a conclusion about the closure reason.
+
+## Open evidence and decisions
+
+- **Closure evidence:** still needed from the account email/Plugin Team correspondence. Public WordPress.org guidance says the public reason may be broad and detailed closure information is provided to plugin authors/security team; the precise cause cannot be inferred from this source audit. See the [Plugin Developer FAQ](https://developer.wordpress.org/plugins/wordpress-org/plugin-developer-faq/) and [closure notices guide](https://developer.wordpress.org/plugins/wordpress-org/alerts-and-warnings/).
+- **Plugin Team response:** no message has been sent. Obtain the user's approval/account access before sending anything; clarify new-listing relationship, migration wording, and legacy listing options.
+- **Identity:** user confirmed display name **Pinnit** and created `https://github.com/andygi/pinnit`. A read-only `git ls-remote --heads` check succeeded and returned no branch refs; the empty repository was cloned to prepare this plan-only upload. The WordPress.org slug (`pinnit` is only a candidate), account ownership, and license remain unconfirmed. A public search surfaced an unrelated GitHub repository named `pinnit` under another owner ([msasikanth/pinnit](https://github.com/msasikanth/pinnit)); this does not conflict with the user-provided `andygi` URL. The public search did not establish WordPress.org slug availability. WordPress.org generates its proposed slug from the plugin header name and presents it during ZIP submission; the proposed slug can be changed once before review starts if the control is available. See the [Add Plugin page](https://wordpress.org/plugins/developers/add/) and [Plugin Developer FAQ](https://developer.wordpress.org/plugins/wordpress-org/plugin-developer-faq/). Use `pinnit` provisionally for code and ZIP preparation, then confirm/change it before review.
+- **Product decisions:** logged-in/guest list requirements, sharing visibility, retention/export/erase, migration UX, supported content types, multisite storage, shortcode/block compatibility period, and minimum WP/PHP remain open.
+- **Runtime baselines:** not captured. PHP CLI is unavailable in this environment; Docker is present. No tests, plugin build, WordPress environment, or production performance measurements have been run in this Phase 0 turn.
+- **Dependency/license/security audit:** not complete. The version inventory above must not be used as evidence that packages are safe, unsafe, or legally reusable.
+- **New repository:** the user created the GitHub remote. This first upload contains planning documents only; plugin scaffold/code remains behind the product/migration decision gate.
+
+## Compatibility research snapshot
+
+- WordPress documents `createRoot` in `@wordpress/element` as introduced in WordPress 6.2.0. If Pinnit relies on that API for React mounts, 6.2 is a technical floor for that API, not an automatically selected support minimum. See the [@wordpress/element reference](https://developer.wordpress.org/block-editor/reference-guides/packages/packages-element/).
+- The current WordPress Hosting compatibility table lists WordPress 7.1 with PHP 8.2–8.5 compatibility; WordPress.org's download page recommends PHP 8.3+ and MySQL 8.4/MariaDB 10.11+. These are hosting/Core snapshots, not a Pinnit support promise. See the [compatibility table](https://make.wordpress.org/hosting/handbook/compatibility/) and [WordPress requirements](https://wordpress.org/about/requirements/).
+- No minimum WordPress/PHP/database matrix has been selected. Choose the supported minimum separately from the recommended production environment, then test the minimum and current combinations. Recheck these sources before release.
