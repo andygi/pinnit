@@ -23,8 +23,9 @@ The WordPress.org submission and SVN publishing workflow is defined in [Phase 4]
 - Use **pnpm** for all Pinnit JavaScript/package management and scripts. Do not use npm or Yarn for Pinnit. Commit `pnpm-lock.yaml`, pin the pnpm version through `packageManager`, and use frozen-lockfile installs in CI.
 - Treat GD Mylist behavior and identifiers as compatibility inputs. Import data only through an explicit, user-initiated, tested migration.
 - Target React through WordPress `@wordpress/element`; keep PHP responsible for WordPress integration and data access. Confirm the WordPress/PHP minimums against the chosen APIs before implementation.
-- Preserve shortcodes where feasible and add a block. Guest lists, sharing, privacy, multisite, and uninstall retention require explicit decisions in Phase 0.
+- Preserve the documented legacy shortcodes as v1 aliases and add a block. Guest lists, sharing, privacy, multisite, and uninstall retention require explicit decisions in Phase 0.
 - v1 defaults to single-site WordPress 6.6+ / PHP 8.3+ and GPL-2.0-or-later pending rights review. Guest-list migration requires the matching legacy cookie in the current browser; no bulk guest import.
+- Phase 0 records the initial database test baseline (MySQL 8.4 or MariaDB 10.11), personal-data handling direction, v1 shortcode aliases, and verification stack. See [00-DISCOVERY.md](00-DISCOVERY.md); no performance baseline or CI run is claimed yet.
 - Keep security, privacy, accessibility, localization, performance, license, and WordPress.org review requirements as release criteria, not post-release cleanup.
 
 ## Reference material

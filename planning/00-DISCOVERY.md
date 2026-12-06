@@ -11,20 +11,22 @@ Resolve product, policy, compatibility, and migration questions; establish a cle
 - [x] Confirm the product display name as **Pinnit** (user-confirmed).
 - [x] Confirm the GitHub repository URL as `https://github.com/andygi/pinnit`; the plan-only commit is published on `main`.
 - [x] Select `pinnit` as the provisional development slug and text domain. The final WordPress.org slug is a Phase 4 pre-review gate after the ZIP is ready.
-- [ ] Confirm the WordPress.org owner account, license/provenance of any reused code, and name/trademark checks before submission.
+- [ ] Confirm the WordPress.org owner account and complete name/trademark checks before submission; confirm license/provenance for any reused code/assets before reuse.
 - [x] Inventory legacy migration/compatibility surfaces from the checked-out source and docs: schema, options, guest cookie, shortcodes, hooks, CSS/JS selectors, share URLs, stored data, and documented workflows. See [Phase 0 findings](00-DISCOVERY-RESULTS.md); treat the inventory as current-checkout reference, not as evidence about the closure cause.
 - [x] Record accepted defaults: optional guest lists, read-only sharing, user-initiated migration, posts/pages plus WooCommerce when installed, data retained on deactivation, and permanent uninstall cleanup only by explicit choice.
 - [x] Record v1 foundation defaults: single-site only, WordPress 6.6+, PHP 8.3+, GPL-2.0-or-later subject to rights review, and guest-list migration only from the current browser when its legacy cookie matches (no bulk guest import).
-- [ ] Decide privacy/export/erase details and the legacy alias support period; confirm database compatibility and license/provenance before release.
+- [x] Record privacy defaults: implement WordPress personal-data export/erase hooks for authenticated list records; do not collect analytics or remote assets; provide guest users a way to clear their browser-bound list; document any list sharing and retention before release.
+- [x] Record the compatibility direction: keep the two documented legacy shortcodes available as aliases in v1, with a deprecation/removal decision required before a later major release. Do not promise compatibility for undocumented hooks, AJAX actions, CSS selectors, or globals.
+- [x] Select a conservative database test baseline: MySQL 8.4 and MariaDB 10.11, matching current WordPress.org recommendations. Recheck before release; do not claim older database support without CI coverage.
 - [x] Inventory legacy dependency versions and metadata/license inconsistencies in [Phase 0 findings](00-DISCOVERY-RESULTS.md); none are approved for Pinnit reuse by default.
-- [ ] Before adding a Pinnit dependency or reusing a legacy asset, check current advisories, maintenance, license/provenance, and supported runtimes; add automated checks to CI.
-- [ ] Capture functional and performance baselines for representative logged-in/guest list flows, shortcodes, admin, small/large lists, assets, requests, and query counts.
-- [ ] Define acceptance criteria and supported compatibility matrix. Select the testing/build tooling only after checking it against that matrix. Use pnpm as the only JavaScript package manager; pin its version in `package.json` using `packageManager` and document the expected Corepack/setup workflow.
+- [x] Define the dependency review gate: check active maintenance, advisories, supported runtimes, and license/provenance before adding packages or reusing legacy code/assets; run pnpm and Composer security audits plus license inventory in CI once dependencies exist.
+- [ ] Capture functional and performance baselines for representative logged-in/guest list flows, shortcodes, admin, small/large lists, assets, requests, and query counts. Requires a usable WordPress/Docker runtime and representative data; do this before feature work.
+- [x] Define the initial verification strategy and compatibility matrix below. Use pnpm as the only JavaScript package manager, pinned through `packageManager`; use Corepack to activate that version. CI will use frozen-lockfile installs.
 - [x] Add the initial guarded Pinnit bootstrap, namespaced plugin class, metadata, pnpm manifest, and project instructions in the new repository. Keep the final WordPress.org slug confirmation as a Phase 4 pre-review gate; do not copy `.git`, secrets, generated `dist/`, `node_modules/`, or `vendor/` from the legacy repository.
 
 ## Progress
 
-The product identity, closed-listing status, accepted product defaults, and initial scaffold are recorded. Planning and scaffold are in the new repository. WordPress.org account/licensing, remaining privacy/alias decisions, dependency/license/advisory review, runtime baselines, and reproducible CI/build remain open. The final WordPress.org slug is deferred to the Phase 4 pre-review gate. See [Phase 0 findings](00-DISCOVERY-RESULTS.md) for what is verified and what is pending.
+The product identity, accepted defaults, initial scaffold, privacy direction, shortcode alias policy for v1, database test baseline, and proposed verification matrix are recorded. Phase 0 remains open until the legacy behavior baseline and a clean-checkout CI/build baseline can be repeated. WordPress.org owner/name checks and rights provenance remain gates before submission or reuse, as documented above. The final WordPress.org slug is deferred to the Phase 4 pre-review gate. See [Phase 0 findings](00-DISCOVERY-RESULTS.md) for evidence and limitations.
 
 ## Exit criteria
 
@@ -34,6 +36,16 @@ The product identity, closed-listing status, accepted product defaults, and init
 - [x] Accepted migration/data-lifecycle and v1 foundation defaults are documented; remaining privacy and legacy alias decisions are tracked separately.
 - [ ] A clean Pinnit repository exists with reproducible lint/build/CI baseline and documented setup.
 - [ ] Baseline measurements and test strategy can be repeated from a clean checkout.
+
+## Proposed verification matrix and tooling
+
+- **Support target:** single-site; WordPress 6.6+; PHP 8.3+; database baseline MySQL 8.4 or MariaDB 10.11. Verify the minimum and current WordPress/PHP/database combinations before release.
+- **JavaScript:** Node.js LTS, pnpm pinned by `packageManager`, `@wordpress/scripts` for build/lint/test scripts where compatible with the support target. Commit `pnpm-lock.yaml`; CI uses `pnpm install --frozen-lockfile`.
+- **PHP:** Composer-managed PHPUnit and PHP_CodeSniffer with WordPress Coding Standards. Run PHP checks on PHP 8.3 and a current supported PHP release.
+- **WordPress integration:** `@wordpress/env` (`wp-env`) with Docker for disposable WordPress integration tests. Keep lint/build/unit checks runnable without Docker.
+- **Browser acceptance:** Playwright for high-value user journeys after the frontend exists.
+- **CI and supply chain:** GitHub Actions; run JavaScript/PHP checks, dependency advisory audits, and a license inventory. Pin actions/dependencies and review findings before adoption.
+- **Setup prerequisite:** Docker is installed as a CLI here, but the daemon is not reachable; PHP CLI is absent. This checkout currently contains only a scaffold and no lockfile/dependencies, so the matrix has not been exercised and no runtime/performance baseline exists.
 
 ## Gate
 
