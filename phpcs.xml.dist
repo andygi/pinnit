@@ -1,0 +1,40 @@
+<?xml version="1.0"?>
+<ruleset name="Pinnit">
+	<description>WordPress coding standards for the Pinnit plugin runtime.</description>
+
+	<file>pinnit.php</file>
+	<file>uninstall.php</file>
+	<file>includes</file>
+
+	<arg name="extensions" value="php"/>
+	<arg name="colors"/>
+	<arg value="sp"/>
+
+	<config name="minimum_supported_wp_version" value="6.6"/>
+	<config name="testVersion" value="8.3-"/>
+
+	<rule ref="WordPress">
+		<exclude name="WordPress.WP.I18n.NonSingularStringLiteralDomain"/>
+		<!-- Pinnit stores data in its own custom tables (docs/data-model.md);
+		     direct $wpdb access against them is the documented data layer.
+		     PreparedSQL enforcement (placeholders, no interpolation) stays on. -->
+		<exclude name="WordPress.DB.DirectDatabaseQuery.DirectQuery"/>
+		<exclude name="WordPress.DB.DirectDatabaseQuery.NoCaching"/>
+		<exclude name="WordPress.DB.DirectDatabaseQuery.SchemaChange"/>
+	</rule>
+	<rule ref="WordPress.WP.I18n">
+		<properties>
+			<property name="text_domain" type="array">
+				<element value="pinnit"/>
+			</property>
+		</properties>
+	</rule>
+	<rule ref="WordPress.NamingConventions.PrefixAllGlobals">
+		<properties>
+			<property name="prefixes" type="array">
+				<element value="pinnit"/>
+				<element value="Pinnit"/>
+			</property>
+		</properties>
+	</rule>
+</ruleset>

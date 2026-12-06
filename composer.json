@@ -5,5 +5,23 @@
   "license": "GPL-2.0-or-later",
   "require": {
     "php": ">=8.3"
+  },
+  "require-dev": {
+    "dealerdirect/phpcodesniffer-composer-installer": "^1.0",
+    "phpunit/phpunit": "^9.6",
+    "wp-coding-standards/wpcs": "^3.1",
+    "wp-phpunit/wp-phpunit": "~6.6.0",
+    "yoast/phpunit-polyfills": "^2.0"
+  },
+  "config": {
+    "allow-plugins": {
+      "dealerdirect/phpcodesniffer-composer-installer": true
+    }
+  },
+  "scripts": {
+    "test": "phpunit",
+    "lint": "phpcs && phpcs --standard=phpcs-tests.xml.dist",
+    "lint:tests": "phpcs --standard=phpcs-tests.xml.dist",
+    "lint:fix": "phpcbf && phpcbf --standard=phpcs-tests.xml.dist"
   }
 }

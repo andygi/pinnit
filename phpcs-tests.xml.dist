@@ -1,0 +1,28 @@
+<?xml version="1.0"?>
+<ruleset name="Pinnit Tests">
+	<description>Relaxed WordPress standards for the test suite.</description>
+
+	<file>tests</file>
+
+	<exclude-pattern>*/fixtures/*</exclude-pattern>
+
+	<arg name="extensions" value="php"/>
+	<arg name="colors"/>
+	<arg value="sp"/>
+
+	<!-- The test suite follows PHPUnit naming and commenting conventions,
+	     speaks directly to its own fixture tables, and defines the standard
+	     WordPress test-suite constants in wp-tests-config.php. -->
+	<rule ref="WordPress">
+		<exclude name="Squiz.Commenting"/>
+		<exclude name="WordPress.Files.FileName"/>
+		<exclude name="WordPress.NamingConventions.PrefixAllGlobals"/>
+		<exclude name="WordPress.DB.DirectDatabaseQuery"/>
+		<exclude name="WordPress.DB.PreparedSQL"/>
+		<exclude name="WordPress.WP.GlobalVariablesOverride"/>
+		<exclude name="WordPress.WP.AlternativeFunctions"/>
+		<exclude name="Generic.Commenting"/>
+	</rule>
+	<rule ref="Universal.Operators.DisallowShortTernary"/>
+	<rule ref="Universal.NamingConventions.NoReservedKeywordParameterNames"/>
+</ruleset>

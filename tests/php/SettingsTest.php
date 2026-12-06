@@ -1,0 +1,72 @@
+<?php
+/**
+ * Settings sanitization tests.
+ *
+ * @package Pinnit
+ */
+
+namespace Pinnit\Tests;
+
+use Pinnit\Settings;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+/**
+ * @covers \Pinnit\Settings
+ */
+class SettingsTest extends TestCase {
+
+	public function test_defaults_are_applied(): void {
+		$this->assertTrue( Settings::get( 'guest_lists_enabled' ) );
+		$this->assertTrue( Settings::get( 'sharing_enabled' ) );
+		$this->assertSame( array( 'post', 'page' ), Settings::get( 'allowed_post_types' ) );
+		$this->assertFalse( Settings::get( 'delete_on_uninstall' ) );
+	}
+
+	public function test_sanitize_drops_unknown_keys_and_types(): void {
+		$clean = Settings::sanitize(
+			array(
+				'guest_lists_enabled' => 1,
+				'sharing_enabled'     => 'no',
+				'allowed_post_types'  => array( 'post', 'attachment', 'unknown_type', 'page' ),
+				'delete_on_uninstall' => '1',
+				'evil_key'            => 'payload',
+			)
+		);
+
+		$this->assertSame(
+			array( 'guest_lists_enabled', 'sharing_enabled', 'allowed_post_types', 'delete_on_uninstall' ),
+			array_keys( $clean )
+		);
+		$this->assertTrue( $clean['guest_lists_enabled'] );
+		$this->assertFalse( $clean['sharing_enabled'] );
+		$this->assertNotContains( 'attachment', $clean['allowed_post_types'] );
+		$this->assertNotContains( 'unknown_type', $clean['allowed_post_types'] );
+		$this->assertTrue( $clean['delete_on_uninstall'] );
+	}
+
+	public function test_sanitize_falls_back_to_defaults_on_bad_input(): void {
+		$clean = Settings::sanitize( array( 'allowed_post_types' => 'not-a-list' ) );
+
+		$this->assertSame( array( 'post', 'page' ), $clean['allowed_post_types'] );
+	}
+
+	public function test_save_and_roundtrip(): void {
+		$this->assertTrue( Settings::save( array( 'delete_on_uninstall' => true ) ) );
+		$this->assertTrue( Settings::get( 'delete_on_uninstall' ) );
+		$this->assertTrue( (bool) get_option( Settings::OPTION )['delete_on_uninstall'] );
+	}
+
+	public function test_drop_removes_all_pinnit_options(): void {
+		Settings::save( array( 'guest_lists_enabled' => false ) );
+		update_option( 'pinnit_legacy_migration', array( 'status' => 'complete' ) );
+
+		Settings::drop();
+
+		$this->assertFalse( $this->option_row_exists( Settings::OPTION ) );
+		$this->assertFalse( $this->option_row_exists( 'pinnit_legacy_migration' ) );
+		$this->assertFalse( $this->option_row_exists( 'pinnit_schema_version' ) );
+	}
+}

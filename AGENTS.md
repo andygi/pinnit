@@ -25,4 +25,7 @@
 ## Verification
 
 - Do not claim a test, build, or compatibility check passed unless it was run in the current task.
-- The PHP CLI is not currently available in the local environment; use the documented Docker environment when PHP checks are introduced.
+- The local host has no PHP CLI. `pnpm lint:php` checks PHP syntax through the wp-env containers (start them with `pnpm env:start` when the host PHP is missing).
+- Run the PHP test suite with `pnpm test:php` (WP 6.6.2 / PHP 8.3 / MariaDB 10.11 inside wp-env; `vendor/` must be installed first).
+- Run PHP coding standards with `pnpm lint:php:standards` (both PHPCS rulesets through the `composer:2` Docker image; install dev dependencies first with `docker run --rm -v "$PWD:/app" -w /app composer:2 composer install`).
+- CI mirrors the same commands with `setup-php` and wp-env; see `.github/workflows/ci.yml`.

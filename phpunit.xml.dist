@@ -1,0 +1,17 @@
+<?xml version="1.0"?>
+<phpunit
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:noNamespaceSchemaLocation="vendor/phpunit/phpunit/phpunit.xsd"
+	bootstrap="tests/php/bootstrap.php"
+	colors="true"
+	backupGlobals="false"
+>
+	<testsuites>
+		<testsuite name="pinnit">
+			<directory suffix="Test.php">tests/php</directory>
+		</testsuite>
+	</testsuites>
+	<php>
+		<env name="WP_PHPUNIT__DIR" value="vendor/wp-phpunit/wp-phpunit"/>
+	</php>
+</phpunit>

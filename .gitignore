@@ -3,3 +3,5 @@
 /build/
 /.wp-env.override.json
 .DS_Store
+.phpunit.cache/
+.phpunit.result.cache
