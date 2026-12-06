@@ -28,7 +28,7 @@ Resolve product, policy, compatibility, and migration questions; establish a cle
 
 ## Progress
 
-The product identity, accepted defaults, initial scaffold, privacy direction, shortcode alias policy for v1, database test baseline, and verification stack are recorded. The pinned wp-env environment is running; synthetic guest, authenticated, admin, and AJAX browser baselines with SQL counts are captured and repeatable through `pnpm baseline`. A GitHub Actions lint/audit baseline is configured and its component checks pass locally. Phase 0 remains open until the workflow itself runs on GitHub and the clean-checkout setup is confirmed. WordPress.org owner/name checks and rights provenance remain gates before submission or reuse, as documented above. The final WordPress.org slug is deferred to the Phase 4 pre-review gate. See [Phase 0 findings](00-DISCOVERY-RESULTS.md) for evidence and limitations.
+The product identity, accepted defaults, initial scaffold, privacy direction, shortcode alias policy for v1, database test baseline, and verification stack are recorded. The pinned wp-env environment is running; synthetic guest, authenticated, admin, and AJAX browser baselines with SQL counts are captured and repeatable through `pnpm baseline`. Local CI-equivalent checks pass, and the GitHub Actions workflow passed on commit `89f8388`, including a clean frozen-lockfile install. Phase 0 is complete. WordPress.org owner/name checks and rights provenance remain gates before submission or reuse, as documented above. The final WordPress.org slug is deferred to the Phase 4 pre-review gate. See [Phase 0 findings](00-DISCOVERY-RESULTS.md) for evidence and limitations.
 
 ## Exit criteria
 
@@ -36,7 +36,7 @@ The product identity, accepted defaults, initial scaffold, privacy direction, sh
 - [x] Pinnit is treated as a separate new product; no successor/security-fix claim is planned.
 - [x] Pinnit display name, repository, provisional development slug, and license intent are recorded (license provenance review remains open).
 - [x] Accepted migration/data-lifecycle and v1 foundation defaults are documented; remaining privacy and legacy alias decisions are tracked separately.
-- [ ] A clean Pinnit repository exists with reproducible lint/CI baseline and documented setup; production build configuration is deferred until frontend sources exist.
+- [x] A clean Pinnit repository exists with reproducible lint/CI baseline and documented setup; production build configuration is deferred until frontend sources exist.
 - [x] Browser baseline measurements and the test strategy can be repeated from a clean checkout with the documented local GD Mylist override.
 
 ## Proposed verification matrix and tooling
