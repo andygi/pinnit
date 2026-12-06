@@ -26,7 +26,7 @@ Resolve product, policy, compatibility, and migration questions; establish a cle
 
 ## Progress
 
-The product identity, accepted defaults, initial scaffold, privacy direction, shortcode alias policy for v1, database test baseline, and proposed verification matrix are recorded. Phase 0 remains open until the legacy behavior baseline and a clean-checkout CI/build baseline can be repeated. WordPress.org owner/name checks and rights provenance remain gates before submission or reuse, as documented above. The final WordPress.org slug is deferred to the Phase 4 pre-review gate. See [Phase 0 findings](00-DISCOVERY-RESULTS.md) for evidence and limitations.
+The product identity, accepted defaults, initial scaffold, privacy direction, shortcode alias policy for v1, database test baseline, and proposed verification matrix are recorded. The pinned wp-env setup is configured, but its first image pull failed because Docker Hub rejected stored credentials. Phase 0 remains open until the legacy behavior baseline and a clean-checkout CI/build baseline can be repeated. WordPress.org owner/name checks and rights provenance remain gates before submission or reuse, as documented above. The final WordPress.org slug is deferred to the Phase 4 pre-review gate. See [Phase 0 findings](00-DISCOVERY-RESULTS.md) for evidence and limitations.
 
 ## Exit criteria
 
@@ -45,7 +45,7 @@ The product identity, accepted defaults, initial scaffold, privacy direction, sh
 - **WordPress integration:** `@wordpress/env` (`wp-env`) with Docker for disposable WordPress integration tests. Keep lint/build/unit checks runnable without Docker.
 - **Browser acceptance:** Playwright for high-value user journeys after the frontend exists.
 - **CI and supply chain:** GitHub Actions; run JavaScript/PHP checks, dependency advisory audits, and a license inventory. Pin actions/dependencies and review findings before adoption.
-- **Setup prerequisite:** Docker is installed as a CLI here, but the daemon is not reachable; PHP CLI is absent. This checkout currently contains only a scaffold and no lockfile/dependencies, so the matrix has not been exercised and no runtime/performance baseline exists.
+- **Setup prerequisite:** Docker Desktop is reachable and the pnpm-pinned wp-env config is present, but the Docker Hub credential failure currently blocks image pulls. PHP CLI is absent. The matrix has not been exercised and no runtime/performance baseline exists.
 
 ## Gate
 

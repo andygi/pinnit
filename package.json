@@ -4,5 +4,13 @@
   "private": true,
   "description": "Development tooling for the Pinnit WordPress plugin",
   "license": "GPL-2.0-or-later",
-  "packageManager": "pnpm@12.21.0"
+  "packageManager": "pnpm@12.21.0",
+  "devDependencies": {
+    "@wordpress/env": "^12.3.0"
+  },
+  "scripts": {
+    "env:start": "wp-env start",
+    "env:status": "wp-env status",
+    "env:stop": "wp-env stop"
+  }
 }

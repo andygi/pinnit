@@ -1,0 +1,11 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/wp-env.json",
+  "core": "WordPress/WordPress#6.6.2",
+  "phpVersion": "8.3",
+  "mariadbVersion": "10.11",
+  "plugins": [
+    "."
+  ],
+  "testsEnvironment": false,
+  "autoPort": true
+}
