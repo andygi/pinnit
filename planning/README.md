@@ -24,6 +24,7 @@ The WordPress.org submission and SVN publishing workflow is defined in [Phase 4]
 - Treat GD Mylist behavior and identifiers as compatibility inputs. Import data only through an explicit, user-initiated, tested migration.
 - Target React through WordPress `@wordpress/element`; keep PHP responsible for WordPress integration and data access. Confirm the WordPress/PHP minimums against the chosen APIs before implementation.
 - Preserve shortcodes where feasible and add a block. Guest lists, sharing, privacy, multisite, and uninstall retention require explicit decisions in Phase 0.
+- v1 defaults to single-site WordPress 6.6+ / PHP 8.3+ and GPL-2.0-or-later pending rights review. Guest-list migration requires the matching legacy cookie in the current browser; no bulk guest import.
 - Keep security, privacy, accessibility, localization, performance, license, and WordPress.org review requirements as release criteria, not post-release cleanup.
 
 ## Reference material

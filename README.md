@@ -1,5 +1,15 @@
 # Pinnit
 
-Pinnit is a planned WordPress wishlist plugin. This repository currently contains the product plan and discovery record; it does not yet contain an installable plugin.
+Pinnit is a new WordPress wishlist plugin. This repository contains the initial development scaffold; the plugin features and release package are not ready yet.
 
-Start with the [ordered delivery plan](planning/README.md). It defines the phase sequence, decisions, and release gates. JavaScript package management for the project will use pnpm exclusively.
+## Plan
+
+The ordered build and release plan is in [planning/README.md](planning/README.md). Phase 0 records the selected defaults and remaining decisions.
+
+## Development tools
+
+- Node.js with pnpm `12.21.0` for JavaScript tooling.
+- PHP 8.3+ for plugin code and Composer tooling.
+- Docker for the planned disposable WordPress environment.
+
+Use pnpm exclusively. The WordPress.org slug is provisional; confirm it after preparing the complete submission ZIP and before review begins.

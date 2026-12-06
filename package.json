@@ -1,0 +1,8 @@
+{
+  "name": "pinnit",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Development tooling for the Pinnit WordPress plugin",
+  "license": "GPL-2.0-or-later",
+  "packageManager": "pnpm@12.21.0"
+}

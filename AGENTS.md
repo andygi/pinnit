@@ -1,0 +1,26 @@
+# Pinnit project instructions
+
+## Project identity and scope
+
+- This is the new Pinnit WordPress plugin repository; the old `gd-mylist` repository is a read-only reference.
+- Read `planning/README.md` and the current phase document before making project changes.
+- The WordPress.org slug `pinnit` is provisional until it is shown and confirmed during ZIP submission. Use `pinnit` as the development text domain for now.
+- v1 targets single-site WordPress 6.6+ and PHP 8.3+. Use GPL-2.0-or-later, subject to the planned rights/provenance review for any reused code or assets.
+
+## Package manager
+
+- Use pnpm only for JavaScript dependencies and scripts. Do not use npm or Yarn.
+- Keep `packageManager` pinned in `package.json`, commit `pnpm-lock.yaml` when dependencies are added, and use frozen-lockfile installs in CI.
+
+## Implementation conventions
+
+- Follow WordPress APIs, hooks, localization, escaping, capability checks, and compatibility conventions.
+- Keep PHP integration and persistence in `includes/`; keep interactive React sources in `src/` and production assets in `build/`.
+- Optional guest lists use a server-validated identity. Shared lists are read-only. Migration is user-initiated; migrate a guest list only when the current browser presents its matching legacy cookie. Do not bulk import guest lists.
+- Deactivation preserves data. Permanent deletion is an explicit uninstall choice.
+- Do not copy generated output, credentials, or Git history from the legacy repository.
+
+## Verification
+
+- Do not claim a test, build, or compatibility check passed unless it was run in the current task.
+- The PHP CLI is not currently available in the local environment; use the documented Docker environment when PHP checks are introduced.

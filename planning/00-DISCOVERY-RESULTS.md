@@ -44,10 +44,11 @@
 - **Listing relationship:** Pinnit is planned as a separate new product. Do not describe it as a fix, continuation, or endorsed successor to GD Mylist. Revisit Plugin Team guidance only if a continuity claim or submission-policy question becomes necessary.
 - **Identity:** user confirmed display name **Pinnit** and created `https://github.com/andygi/pinnit`. A read-only `git ls-remote --heads` check initially found no branch refs. Planning documents are now published on `main`; the local checkout is `/Users/test/lavori/github/pinnit/pinnit-repo/`. The WordPress.org slug (`pinnit` is only a candidate), account ownership, and license remain unconfirmed. A public search surfaced an unrelated GitHub repository named `pinnit` under another owner ([msasikanth/pinnit](https://github.com/msasikanth/pinnit)); this does not conflict with the user-provided `andygi` URL. The public search did not establish WordPress.org slug availability. WordPress.org generates its proposed slug from the plugin header name and presents it during ZIP submission; the proposed slug can be changed once before review starts if the control is available. See the [Add Plugin page](https://wordpress.org/plugins/developers/add/) and [Plugin Developer FAQ](https://developer.wordpress.org/plugins/wordpress-org/plugin-developer-faq/). Use `pinnit` provisionally for code and ZIP preparation, then confirm/change it before review.
 - **Accepted defaults:** optional guest lists, read-only sharing, user-initiated migration, posts/pages plus WooCommerce only when installed, data retained on deactivation, and permanent uninstall cleanup only by explicit choice. These choices do not settle migration of guest-owned rows.
-- **Remaining product decisions:** privacy/export/erase details, multisite storage/support, guest-row migration rules, legacy alias period, and minimum WordPress/PHP/database versions. Shortcodes remain part of the compatibility direction in the plan.
+- **Accepted foundation defaults:** single-site v1; WordPress 6.6+; PHP 8.3+; target GPL-2.0-or-later pending rights review; migrate a guest list only from the current browser with its matching legacy cookie, with no bulk guest import.
+- **Remaining product decisions:** privacy/export/erase details, legacy alias period, database compatibility, and license/provenance checks for any reused code/assets. Shortcodes remain part of the compatibility direction in the plan.
 - **Runtime baselines:** not captured. PHP CLI is unavailable in this environment; Docker is present. No tests, plugin build, WordPress environment, or production performance measurements have been run in this Phase 0 turn.
 - **Dependency/license/security audit:** legacy version and metadata inventory is recorded, but no package/library/asset is approved for Pinnit reuse. Check current advisories, maintenance, supported runtimes, and license/provenance for the dependencies actually selected; the inventory is not evidence that any legacy package is safe, unsafe, or legally reusable.
-- **New repository:** the user created the GitHub remote. It currently contains planning documents only; plugin scaffold/code remains behind the remaining Phase 0 decisions. The local checkout is `/Users/test/lavori/github/pinnit/pinnit-repo/`.
+- **New repository:** the user-created GitHub remote now contains the plan and initial plugin scaffold. The local checkout is `/Users/test/lavori/github/pinnit/pinnit-repo/`.
 
 ## User-approved product defaults
 
@@ -67,3 +68,12 @@ Guest-row migration and privacy/export/erase behavior still need a defined contr
 - WordPress documents `createRoot` in `@wordpress/element` as introduced in WordPress 6.2.0. If Pinnit relies on that API for React mounts, 6.2 is a technical floor for that API, not an automatically selected support minimum. See the [@wordpress/element reference](https://developer.wordpress.org/block-editor/reference-guides/packages/packages-element/).
 - The current WordPress Hosting compatibility table lists WordPress 7.1 with PHP 8.2–8.5 compatibility; WordPress.org's download page recommends PHP 8.3+ and MySQL 8.4/MariaDB 10.11+. These are hosting/Core snapshots, not a Pinnit support promise. See the [compatibility table](https://make.wordpress.org/hosting/handbook/compatibility/) and [WordPress requirements](https://wordpress.org/about/requirements/).
 - No minimum WordPress/PHP/database matrix has been selected. Choose the supported minimum separately from the recommended production environment, then test the minimum and current combinations. Recheck these sources before release.
+
+## Accepted v1 foundation defaults
+
+The user accepted these defaults on 2026-12-06:
+
+- Single-site support for v1.
+- WordPress 6.6+ and PHP 8.3+.
+- GPL-2.0-or-later as the target license, subject to confirming rights/provenance for any reused code and assets.
+- Import a guest list only when the current browser presents the matching legacy cookie; do not bulk-import guest lists.
