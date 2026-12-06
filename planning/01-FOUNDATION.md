@@ -34,6 +34,7 @@ Phase 0 exit criteria are met. All implementation happens in the clean Pinnit re
 - Uninstall is opt-in via `pinnit_settings.delete_on_uninstall`; deactivation drops nothing.
 - Tests: PHPUnit 9.6 + wp-phpunit ~6.6.0 against wp-env at both the minimum (WP 6.6.2 / PHP 8.3 / MariaDB 10.11) and current (WP 7.1.5 / PHP 8.5 / MariaDB 10.11) matrix pairs. `TestCase` removes the suite's temporary-table filters so real `dbDelta` DDL is exercised, and resets schema per test.
 - Tooling: pnpm pinned via `packageManager`; `composer.lock` committed; `vendor/` gitignored. Composer scripts: `test`, `lint` (both PHPCS rulesets: strict runtime + relaxed tests), `lint:tests`, `lint:fix`. pnpm scripts: `lint:php` (syntax via wp-env fallback), `lint:php:standards` (PHPCS via the composer:2 Docker image — the host has no PHP CLI), `test:php` (PHPUnit inside the wp-env tests container).
+- Composer compatibility: pin `doctrine/instantiator` to 2.0.0 in development dependencies because newer 2.x releases require PHP 8.4, while Pinnit's minimum is PHP 8.3. Verified frozen lock installation on PHP 8.3 and PHP 8.5.
 - CI (`.github/workflows/ci.yml`): `checks` job runs `composer validate`, locked Composer installation, both PHPCS rulesets, `composer audit`, plus pnpm lint/audit/license steps. The `php-tests` job runs PHPUnit against the minimum pair (WordPress 6.6.2 / PHP 8.3) and current pair (WordPress 7.1.5 / PHP 8.5), using wp-env matrix environment variables.
 
 ### Commands run and results (this phase, final state)
