@@ -1,2 +1,8 @@
 allowBuilds:
   fs-ext-extra-prebuilt: true
+overrides:
+  glob: 14.0.6
+  isomorphic-git: 1.38.8
+  minimatch: 11.0.10
+  qs: 6.17.1
+  ws: 8.23.1

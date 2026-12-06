@@ -36,3 +36,7 @@ Use `pnpm env:stop` to stop the containers. To compare legacy GD Mylist behavior
 ```
 
 Use the local GD Mylist checkout path in place of `/path/to/gd-mylist`. The override is machine-specific and must not be committed. Never use real customer data in this disposable environment.
+
+With that local override in place, run `pnpm baseline` to seed repeatable synthetic records and capture browser responses, asset transfers, SQL counts, and timings for the legacy plugin. The command modifies only the disposable wp-env database.
+
+Run `pnpm lint:js` for JavaScript syntax checks, `pnpm lint:php` for PHP syntax checks, `pnpm audit --audit-level=high` for dependency advisories, and `pnpm license:inventory` for installed-package license metadata. PHP lint uses the running wp-env container when host PHP 8.3+ is unavailable. GitHub Actions runs these checks and validates the Composer manifest; the production asset build will be selected once frontend source files exist.

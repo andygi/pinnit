@@ -11,6 +11,7 @@
 
 - Use pnpm only for JavaScript dependencies and scripts. Do not use npm or Yarn.
 - Keep `packageManager` pinned in `package.json`, commit `pnpm-lock.yaml` when dependencies are added, and use frozen-lockfile installs in CI.
+- GitHub Dependabot labels pnpm updates with its `npm` ecosystem identifier; this is configuration syntax only. Run Pinnit package commands with pnpm.
 - Keep pnpm's install-script allowlist narrow. `fs-ext-extra-prebuilt` is currently approved because `@wordpress/env` uses it for file locking and it prefers a platform prebuilt binary.
 
 ## Implementation conventions

@@ -22,13 +22,13 @@ Resolve product, policy, compatibility, and migration questions; establish a cle
 - [x] Define the dependency review gate: check active maintenance, advisories, supported runtimes, and license/provenance before adding packages or reusing legacy code/assets; run pnpm and Composer security audits plus license inventory in CI once dependencies exist.
 - [x] Start the disposable WordPress 6.6.2 / PHP 8.3 / MariaDB 10.11 environment and capture an initial synthetic guest shortcode/list response baseline for one-item and 100-item lists (see [Phase 0 findings](00-DISCOVERY-RESULTS.md)).
 - [x] Capture synthetic baseline responses and query counts for small/large guest lists, guest add/remove AJAX, authenticated list/button pages, and the legacy settings screen (see [Phase 0 findings](00-DISCOVERY-RESULTS.md)).
-- [ ] Complete actual browser asset-transfer measurements and repeatable browser timings before feature work.
+- [x] Run the repeatable Playwright baseline command and record browser asset-transfer measurements and timings before feature work (see [Phase 0 findings](00-DISCOVERY-RESULTS.md)).
 - [x] Define the initial verification strategy and compatibility matrix below. Use pnpm as the only JavaScript package manager, pinned through `packageManager`; use Corepack to activate that version. CI will use frozen-lockfile installs.
 - [x] Add the initial guarded Pinnit bootstrap, namespaced plugin class, metadata, pnpm manifest, and project instructions in the new repository. Keep the final WordPress.org slug confirmation as a Phase 4 pre-review gate; do not copy `.git`, secrets, generated `dist/`, `node_modules/`, or `vendor/` from the legacy repository.
 
 ## Progress
 
-The product identity, accepted defaults, initial scaffold, privacy direction, shortcode alias policy for v1, database test baseline, and proposed verification matrix are recorded. The pinned wp-env environment is running and synthetic guest, authenticated, admin, and AJAX baselines with SQL counts are captured. Phase 0 remains open until browser asset-transfer/timing measurements and a clean-checkout CI/build baseline can be repeated. WordPress.org owner/name checks and rights provenance remain gates before submission or reuse, as documented above. The final WordPress.org slug is deferred to the Phase 4 pre-review gate. See [Phase 0 findings](00-DISCOVERY-RESULTS.md) for evidence and limitations.
+The product identity, accepted defaults, initial scaffold, privacy direction, shortcode alias policy for v1, database test baseline, and verification stack are recorded. The pinned wp-env environment is running; synthetic guest, authenticated, admin, and AJAX browser baselines with SQL counts are captured and repeatable through `pnpm baseline`. A GitHub Actions lint/audit baseline is configured and its component checks pass locally. Phase 0 remains open until the workflow itself runs on GitHub and the clean-checkout setup is confirmed. WordPress.org owner/name checks and rights provenance remain gates before submission or reuse, as documented above. The final WordPress.org slug is deferred to the Phase 4 pre-review gate. See [Phase 0 findings](00-DISCOVERY-RESULTS.md) for evidence and limitations.
 
 ## Exit criteria
 
@@ -36,18 +36,18 @@ The product identity, accepted defaults, initial scaffold, privacy direction, sh
 - [x] Pinnit is treated as a separate new product; no successor/security-fix claim is planned.
 - [x] Pinnit display name, repository, provisional development slug, and license intent are recorded (license provenance review remains open).
 - [x] Accepted migration/data-lifecycle and v1 foundation defaults are documented; remaining privacy and legacy alias decisions are tracked separately.
-- [ ] A clean Pinnit repository exists with reproducible lint/build/CI baseline and documented setup.
-- [ ] Baseline measurements and test strategy can be repeated from a clean checkout.
+- [ ] A clean Pinnit repository exists with reproducible lint/CI baseline and documented setup; production build configuration is deferred until frontend sources exist.
+- [x] Browser baseline measurements and the test strategy can be repeated from a clean checkout with the documented local GD Mylist override.
 
 ## Proposed verification matrix and tooling
 
 - **Support target:** single-site; WordPress 6.6+; PHP 8.3+; database baseline MySQL 8.4 or MariaDB 10.11. Verify the minimum and current WordPress/PHP/database combinations before release.
 - **JavaScript:** Node.js LTS, pnpm pinned by `packageManager`, `@wordpress/scripts` for build/lint/test scripts where compatible with the support target. Commit `pnpm-lock.yaml`; CI uses `pnpm install --frozen-lockfile`.
-- **PHP:** Composer-managed PHPUnit and PHP_CodeSniffer with WordPress Coding Standards. Run PHP checks on PHP 8.3 and a current supported PHP release.
+- **PHP:** PHP syntax lint runs on PHP 8.3. Add Composer-managed PHPUnit and PHP_CodeSniffer with WordPress Coding Standards when Phase 1 implementation begins; test PHP 8.3 and a current supported PHP release.
 - **WordPress integration:** `@wordpress/env` (`wp-env`) with Docker for disposable WordPress integration tests. Keep lint/build/unit checks runnable without Docker.
 - **Browser acceptance:** Playwright for high-value user journeys after the frontend exists.
-- **CI and supply chain:** GitHub Actions; run JavaScript/PHP checks, dependency advisory audits, and a license inventory. Pin actions/dependencies and review findings before adoption.
-- **Setup prerequisite:** Docker Desktop is reachable and the pnpm-pinned wp-env config is present, but the Docker Hub credential failure currently blocks image pulls. PHP CLI is absent. The matrix has not been exercised and no runtime/performance baseline exists.
+- **CI and supply chain:** GitHub Actions runs frozen pnpm installation, JavaScript/PHP syntax checks, Composer metadata validation, and pnpm advisory audit. Dependabot monitors pnpm through GitHub's `npm` ecosystem label, Composer, and GitHub Actions. Direct dependency license/provenance checks remain release gates; no legacy runtime dependency is reused.
+- **Setup prerequisite:** Docker Desktop and the pnpm-pinned wp-env environment are working. PHP 8.3 runs inside wp-env; the local host does not need PHP. Playwright baseline and local CI-equivalent checks pass. Production build configuration will be selected when buildable frontend sources exist; the GitHub-hosted workflow still needs its first run.
 
 ## Gate
 

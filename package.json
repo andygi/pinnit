@@ -6,11 +6,16 @@
   "license": "GPL-2.0-or-later",
   "packageManager": "pnpm@12.21.0",
   "devDependencies": {
+    "@playwright/test": "^1.65.2",
     "@wordpress/env": "^12.3.0"
   },
   "scripts": {
     "env:start": "wp-env start",
     "env:status": "wp-env status",
-    "env:stop": "wp-env stop"
+    "env:stop": "wp-env stop",
+    "baseline": "node scripts/phase-0-baseline.mjs",
+    "lint:js": "node scripts/lint-js.mjs",
+    "lint:php": "node scripts/lint-php.mjs",
+    "license:inventory": "node scripts/license-inventory.mjs"
   }
 }

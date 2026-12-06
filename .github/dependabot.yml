@@ -1,0 +1,15 @@
+version: 2
+updates:
+    # GitHub uses the "npm" ecosystem identifier to monitor pnpm-lock.yaml.
+    - package-ecosystem: npm
+      directory: /
+      schedule:
+        interval: weekly
+    - package-ecosystem: composer
+      directory: /
+      schedule:
+        interval: weekly
+    - package-ecosystem: github-actions
+      directory: /
+      schedule:
+        interval: weekly
