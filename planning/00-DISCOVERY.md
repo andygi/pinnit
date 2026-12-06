@@ -9,7 +9,7 @@ Resolve product, policy, compatibility, and migration questions; establish a cle
 - [ ] Obtain the old WordPress.org closure notice/security report and identify the exact affected release. Compare that release with the source and generated `dist/` in this repository. Do not attribute closure to a specific finding without evidence.
 - [ ] Ask the Plugin Team to clarify the relationship between the closed/legacy listing and a new submission, and what continuity or migration wording is permitted.
 - [x] Confirm the product display name as **Pinnit** (user-confirmed).
-- [x] Confirm the GitHub repository URL as `https://github.com/andygi/pinnit` (user-created; `git ls-remote --heads` returned no branch refs).
+- [x] Confirm the GitHub repository URL as `https://github.com/andygi/pinnit`; the plan-only commit is published on `main`.
 - [x] Select `pinnit` as the provisional development slug and text domain. The final WordPress.org slug is a Phase 4 pre-review gate after the ZIP is ready.
 - [ ] Confirm the WordPress.org owner account, license, and name/trademark checks before submission.
 - [x] Inventory legacy migration/compatibility surfaces from the checked-out source and docs: schema, options, guest cookie, shortcodes, hooks, CSS/JS selectors, share URLs, stored data, and documented workflows. See [Phase 0 findings](00-DISCOVERY-RESULTS.md). Confirm against the affected release when its exact version/report is available.
@@ -21,7 +21,7 @@ Resolve product, policy, compatibility, and migration questions; establish a cle
 
 ## Progress
 
-The product display name, GitHub owner/repository URL, and repository-level static compatibility inventory are confirmed. The remote currently has no advertised branches. Closure evidence, WordPress.org account/licensing, product decisions, dependency/license/advisory review, runtime baselines, and Pinnit scaffold remain open. The final WordPress.org slug is deferred to the Phase 4 pre-review gate. See [Phase 0 findings](00-DISCOVERY-RESULTS.md) for what is verified and what is pending.
+The product display name, GitHub owner/repository URL, and repository-level static compatibility inventory are confirmed. Planning files are published on `main`; the plugin scaffold remains pending. Closure evidence, WordPress.org account/licensing, product decisions, dependency/license/advisory review, runtime baselines, and Pinnit scaffold remain open. The final WordPress.org slug is deferred to the Phase 4 pre-review gate. See [Phase 0 findings](00-DISCOVERY-RESULTS.md) for what is verified and what is pending.
 
 ## Exit criteria
 
