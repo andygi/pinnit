@@ -2,7 +2,7 @@
 
 ## Prerequisites
 
-Phases 0–3 exit criteria are met. Do not submit a listing or release artifact until the final policy and compatibility reviews are current, and the Plugin Team has clarified any relationship to the legacy listing.
+Phases 0–3 exit criteria are met. Do not submit a listing or release artifact until the final policy and compatibility reviews are current. Do not make claims that Pinnit fixes or succeeds GD Mylist; seek Plugin Team guidance before submission if such a continuity claim or policy question is introduced.
 
 ## Accounts and software
 
@@ -59,7 +59,7 @@ Before every SVN commit, confirm that the exact files and version are ready for 
 - [ ] Verify all bundled code, fonts, icons, source maps, licenses/notices, and human-readable source/build documentation.
 - [ ] Build the exact release zip; inspect contents for development dependencies, secrets, caches, local environment files, and unrelated files.
 - [ ] Run clean install, upgrade, user-initiated legacy migration, multisite scenarios if supported, deactivation retention, uninstall, and rollback against disposable data.
-- [ ] Recheck current WordPress.org submission and plugin guidelines, closure/continuity guidance, privacy, security, accessibility, and performance evidence.
+- [ ] Recheck current WordPress.org submission and plugin guidelines, privacy, security, accessibility, and performance evidence; confirm any continuity wording with the Plugin Team before using it.
 - [ ] Require all CI checks, security review findings, migration tests, and release criteria to be signed off before submission.
 - [ ] Submit through the approved WordPress.org process and monitor review feedback and support channels after approval.
 - [ ] Document release/versioning, dependency update cadence, support ownership, security response, and maintenance responsibilities.

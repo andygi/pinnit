@@ -40,13 +40,27 @@
 
 ## Open evidence and decisions
 
-- **Closure evidence:** still needed from the account email/Plugin Team correspondence. Public WordPress.org guidance says the public reason may be broad and detailed closure information is provided to plugin authors/security team; the precise cause cannot be inferred from this source audit. See the [Plugin Developer FAQ](https://developer.wordpress.org/plugins/wordpress-org/plugin-developer-faq/) and [closure notices guide](https://developer.wordpress.org/plugins/wordpress-org/alerts-and-warnings/).
-- **Plugin Team response:** no message has been sent. Obtain the user's approval/account access before sending anything; clarify new-listing relationship, migration wording, and legacy listing options.
+- **Closure status:** user confirms GD Mylist is closed and says no further closure details are needed. We have no closure notice or verified cause/release and will not make cause-specific claims. No Plugin Team message has been sent.
+- **Listing relationship:** Pinnit is planned as a separate new product. Do not describe it as a fix, continuation, or endorsed successor to GD Mylist. Revisit Plugin Team guidance only if a continuity claim or submission-policy question becomes necessary.
 - **Identity:** user confirmed display name **Pinnit** and created `https://github.com/andygi/pinnit`. A read-only `git ls-remote --heads` check initially found no branch refs. Planning documents are now published on `main`; the local checkout is `/Users/test/lavori/github/pinnit/pinnit-repo/`. The WordPress.org slug (`pinnit` is only a candidate), account ownership, and license remain unconfirmed. A public search surfaced an unrelated GitHub repository named `pinnit` under another owner ([msasikanth/pinnit](https://github.com/msasikanth/pinnit)); this does not conflict with the user-provided `andygi` URL. The public search did not establish WordPress.org slug availability. WordPress.org generates its proposed slug from the plugin header name and presents it during ZIP submission; the proposed slug can be changed once before review starts if the control is available. See the [Add Plugin page](https://wordpress.org/plugins/developers/add/) and [Plugin Developer FAQ](https://developer.wordpress.org/plugins/wordpress-org/plugin-developer-faq/). Use `pinnit` provisionally for code and ZIP preparation, then confirm/change it before review.
-- **Product decisions:** logged-in/guest list requirements, sharing visibility, retention/export/erase, migration UX, supported content types, multisite storage, shortcode/block compatibility period, and minimum WP/PHP remain open.
+- **Accepted defaults:** optional guest lists, read-only sharing, user-initiated migration, posts/pages plus WooCommerce only when installed, data retained on deactivation, and permanent uninstall cleanup only by explicit choice. These choices do not settle migration of guest-owned rows.
+- **Remaining product decisions:** privacy/export/erase details, multisite storage/support, guest-row migration rules, legacy alias period, and minimum WordPress/PHP/database versions. Shortcodes remain part of the compatibility direction in the plan.
 - **Runtime baselines:** not captured. PHP CLI is unavailable in this environment; Docker is present. No tests, plugin build, WordPress environment, or production performance measurements have been run in this Phase 0 turn.
 - **Dependency/license/security audit:** not complete. The version inventory above must not be used as evidence that packages are safe, unsafe, or legally reusable.
-- **New repository:** the user created the GitHub remote. It currently contains planning documents only; plugin scaffold/code remains behind the product/migration decision gate. The local checkout is `/Users/test/lavori/github/pinnit/pinnit-repo/`.
+- **New repository:** the user created the GitHub remote. It currently contains planning documents only; plugin scaffold/code remains behind the remaining Phase 0 decisions. The local checkout is `/Users/test/lavori/github/pinnit/pinnit-repo/`.
+
+## User-approved product defaults
+
+The user accepted these defaults on 2026-12-06:
+
+- Guest lists are optional.
+- Shared lists are read-only.
+- Legacy migration is user-initiated.
+- Supported content is posts/pages, with WooCommerce products when WooCommerce is installed.
+- Deactivation preserves saved data.
+- Permanent data removal happens only through an explicit uninstall choice.
+
+Guest-row migration and privacy/export/erase behavior still need a defined contract.
 
 ## Compatibility research snapshot
 

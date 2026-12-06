@@ -14,7 +14,7 @@ The requested working copy is `/Users/test/lavori/github/pinnit/pinnit-repo/`. T
 4. [03 — Frontend, block, and shortcode](03-FRONTEND.md)
 5. [04 — Release and maintenance](04-RELEASE.md)
 
-The WordPress.org submission and SVN publishing workflow is defined in [Phase 4](04-RELEASE.md#wordpressorg-publishing-path). Do not start a later phase until its predecessor's exit criteria are met. Record decisions and evidence in the Pinnit repository. The name **Pinnit** and candidate slug `pinnit` may be used during development; confirm/change WordPress.org's generated slug after preparing the complete submission ZIP and before review begins. A Plugin Team response and any remaining account/name checks stay explicit gates.
+The WordPress.org submission and SVN publishing workflow is defined in [Phase 4](04-RELEASE.md#wordpressorg-publishing-path). Do not start a later phase until its predecessor's exit criteria are met. Record decisions and evidence in the Pinnit repository. The name **Pinnit** and candidate slug `pinnit` may be used during development; confirm/change WordPress.org's generated slug after preparing the complete submission ZIP and before review begins. Any Plugin Team guidance about continuity is needed only if a continuity claim or policy question is introduced; do not make cause-specific claims. Account/licensing checks remain open.
 
 ## Scope and decisions
 
