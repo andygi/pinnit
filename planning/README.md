@@ -2,6 +2,10 @@
 
 This folder contains the ordered plan for building Pinnit as a new WordPress plugin. Work in a new, clean Pinnit repository after the discovery gate; this GD Mylist repository is a read-only reference and migration source.
 
+## Local checkout on this Mac
+
+The requested working copy is `/Users/test/lavori/github/pinnit/pinnit-repo/`. This is a workstation-specific path; the GitHub remote remains `https://github.com/andygi/pinnit.git`.
+
 ## Execution order
 
 1. [00 — Discovery and repository setup](00-DISCOVERY.md)
