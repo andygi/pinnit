@@ -6,6 +6,12 @@
   "plugins": [
     "."
   ],
+  "config": {
+    "SAVEQUERIES": true
+  },
+  "mappings": {
+    "wp-content/mu-plugins": "./tests/fixtures/mu-plugins"
+  },
   "testsEnvironment": false,
   "autoPort": true
 }

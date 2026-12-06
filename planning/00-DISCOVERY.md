@@ -20,13 +20,15 @@ Resolve product, policy, compatibility, and migration questions; establish a cle
 - [x] Select a conservative database test baseline: MySQL 8.4 and MariaDB 10.11, matching current WordPress.org recommendations. Recheck before release; do not claim older database support without CI coverage.
 - [x] Inventory legacy dependency versions and metadata/license inconsistencies in [Phase 0 findings](00-DISCOVERY-RESULTS.md); none are approved for Pinnit reuse by default.
 - [x] Define the dependency review gate: check active maintenance, advisories, supported runtimes, and license/provenance before adding packages or reusing legacy code/assets; run pnpm and Composer security audits plus license inventory in CI once dependencies exist.
-- [ ] Capture functional and performance baselines for representative logged-in/guest list flows, shortcodes, admin, small/large lists, assets, requests, and query counts. Requires a usable WordPress/Docker runtime and representative data; do this before feature work.
+- [x] Start the disposable WordPress 6.6.2 / PHP 8.3 / MariaDB 10.11 environment and capture an initial synthetic guest shortcode/list response baseline for one-item and 100-item lists (see [Phase 0 findings](00-DISCOVERY-RESULTS.md)).
+- [x] Capture synthetic baseline responses and query counts for small/large guest lists, guest add/remove AJAX, authenticated list/button pages, and the legacy settings screen (see [Phase 0 findings](00-DISCOVERY-RESULTS.md)).
+- [ ] Complete actual browser asset-transfer measurements and repeatable browser timings before feature work.
 - [x] Define the initial verification strategy and compatibility matrix below. Use pnpm as the only JavaScript package manager, pinned through `packageManager`; use Corepack to activate that version. CI will use frozen-lockfile installs.
 - [x] Add the initial guarded Pinnit bootstrap, namespaced plugin class, metadata, pnpm manifest, and project instructions in the new repository. Keep the final WordPress.org slug confirmation as a Phase 4 pre-review gate; do not copy `.git`, secrets, generated `dist/`, `node_modules/`, or `vendor/` from the legacy repository.
 
 ## Progress
 
-The product identity, accepted defaults, initial scaffold, privacy direction, shortcode alias policy for v1, database test baseline, and proposed verification matrix are recorded. The pinned wp-env setup is configured, but its first image pull failed because Docker Hub rejected stored credentials. Phase 0 remains open until the legacy behavior baseline and a clean-checkout CI/build baseline can be repeated. WordPress.org owner/name checks and rights provenance remain gates before submission or reuse, as documented above. The final WordPress.org slug is deferred to the Phase 4 pre-review gate. See [Phase 0 findings](00-DISCOVERY-RESULTS.md) for evidence and limitations.
+The product identity, accepted defaults, initial scaffold, privacy direction, shortcode alias policy for v1, database test baseline, and proposed verification matrix are recorded. The pinned wp-env environment is running and synthetic guest, authenticated, admin, and AJAX baselines with SQL counts are captured. Phase 0 remains open until browser asset-transfer/timing measurements and a clean-checkout CI/build baseline can be repeated. WordPress.org owner/name checks and rights provenance remain gates before submission or reuse, as documented above. The final WordPress.org slug is deferred to the Phase 4 pre-review gate. See [Phase 0 findings](00-DISCOVERY-RESULTS.md) for evidence and limitations.
 
 ## Exit criteria
 

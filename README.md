@@ -16,7 +16,7 @@ Use pnpm exclusively. The WordPress.org slug is provisional; confirm it after pr
 
 ## Local WordPress environment
 
-The project pins `@wordpress/env` and configures a disposable WordPress 6.6.2 / PHP 8.3 / MariaDB 10.11 site. With Docker Desktop running, install the pinned JavaScript tooling and start it with:
+The project pins `@wordpress/env` and configures a disposable WordPress 6.6.2 / PHP 8.3 / MariaDB 10.11 site. The local environment enables `SAVEQUERIES` and adds an `X-Pinnit-Query-Count` response header through a test fixture. With Docker Desktop running, install the pinned JavaScript tooling and start it with:
 
 ```sh
 pnpm install --frozen-lockfile
