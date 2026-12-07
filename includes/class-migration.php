@@ -124,6 +124,7 @@ final class Migration {
 		$state                 = self::status();
 		$state['status']       = 'running';
 		$state['source_table'] = $source;
+		unset( $state['error'] );
 		// Counters report the current run; last_id keeps the resume point.
 		foreach ( array( 'imported', 'skipped_dupe', 'skipped_malformed', 'skipped_missing_post', 'skipped_guest' ) as $counter ) {
 			$state[ $counter ] = 0;
@@ -134,6 +135,10 @@ final class Migration {
 		self::persist( $state );
 
 		$state = self::import_batches( $source, $guest_id, $batch_size, $state );
+
+		if ( 'failed' === $state['status'] ) {
+			return $state;
+		}
 
 		$state['status']       = 'complete';
 		$state['completed_at'] = current_time( 'mysql', true );
@@ -169,7 +174,9 @@ final class Migration {
 			}
 
 			foreach ( $rows as $row ) {
-				$state['last_id'] = max( (int) $state['last_id'], (int) $row->id );
+				$previous_id      = (int) $state['last_id'];
+				$row_id           = (int) $row->id;
+				$state['last_id'] = max( $previous_id, $row_id );
 
 				$owner = self::resolve_owner( (string) $row->user_id, $guest_id );
 				if ( is_wp_error( $owner ) ) {
@@ -198,6 +205,8 @@ final class Migration {
 				if ( is_wp_error( $result ) ) {
 					$state['status'] = 'failed';
 					$state['error']  = $result->get_error_message();
+					// Leave the failed row as the next resume candidate.
+					$state['last_id'] = $previous_id;
 					self::persist( $state );
 
 					return $state;

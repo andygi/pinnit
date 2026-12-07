@@ -74,10 +74,6 @@ final class Plugin {
 	/**
 	 * User-initiated legacy migration entry point (WP-CLI).
 	 *
-	 * [--guest-legacy-id=<id>]
-	 * : The legacy gb_mylist_guest cookie value from the current browser, to
-	 * import that guest list. Without it, only authenticated users' rows move.
-	 *
 	 * [--batch=<n>]
 	 * : Rows per batch. Default 100.
 	 *
@@ -87,9 +83,6 @@ final class Plugin {
 	 */
 	public function run_legacy_migration( array $args, array $assoc_args ) {
 		$args = array();
-		if ( ! empty( $assoc_args['guest-legacy-id'] ) ) {
-			$args['guest_legacy_id'] = (string) $assoc_args['guest-legacy-id'];
-		}
 		if ( ! empty( $assoc_args['batch'] ) ) {
 			$args['batch_size'] = absint( $assoc_args['batch'] );
 		}
