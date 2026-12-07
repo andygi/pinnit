@@ -124,6 +124,20 @@ abstract class TestCase extends \WP_UnitTestCase {
 	}
 
 	/**
+	 * Re-register the pinnit/list block after reset_render_state() unregistered
+	 * it. Calls Pinnit's own registration callback instead of re-firing the
+	 * init action: on current WordPress, init re-registers core block types,
+	 * block bindings sources, icon collections, and icons, and those duplicate
+	 * registrations raise _doing_it_wrong notices that the WP test suite
+	 * reports as failures.
+	 *
+	 * @return void
+	 */
+	protected function register_list_block(): void {
+		( new \Pinnit\Block() )->register_block();
+	}
+
+	/**
 	 * Count rows in the legacy fixture table.
 	 *
 	 * @param string $table Table name.

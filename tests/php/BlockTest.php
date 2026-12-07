@@ -19,13 +19,16 @@ if ( ! defined( 'ABSPATH' ) ) {
 class BlockTest extends TestCase {
 
 	/**
-	 * The block registers on init and appears in the registry.
+	 * The block registers on init and appears in the registry. The init hook
+	 * wiring is exercised by the real init fired during the test bootstrap;
+	 * here the registration callback runs directly because re-firing init
+	 * would re-run core's own registrations on current WordPress.
 	 *
 	 * @return void
 	 */
 	public function test_block_registers_on_init(): void {
 		$this->reset_render_state();
-		do_action( 'init' );
+		$this->register_list_block();
 
 		$block_type = \WP_Block_Type_Registry::get_instance()->get_registered( 'pinnit/list' );
 
@@ -40,7 +43,7 @@ class BlockTest extends TestCase {
 	 */
 	public function test_block_render_outputs_mount(): void {
 		$this->reset_render_state();
-		do_action( 'init' );
+		$this->register_list_block();
 		wp_set_current_user( self::factory()->user->create() );
 
 		$html = do_blocks( '<!-- wp:pinnit/list {"perPage":9,"shareBox":true} /-->' );
@@ -62,7 +65,7 @@ class BlockTest extends TestCase {
 	 */
 	public function test_block_render_uses_defaults(): void {
 		$this->reset_render_state();
-		do_action( 'init' );
+		$this->register_list_block();
 		wp_set_current_user( self::factory()->user->create() );
 
 		$html = do_blocks( '<!-- wp:pinnit/list /-->' );

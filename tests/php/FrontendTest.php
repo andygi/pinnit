@@ -38,7 +38,7 @@ class FrontendTest extends TestCase {
 
 		$this->stub_build();
 		$this->reset_render_state();
-		do_action( 'init' );
+		$this->register_list_block();
 		unset( $_GET[ \Pinnit\Share_View::QUERY_ARG ] );
 		$_COOKIE = array();
 	}
