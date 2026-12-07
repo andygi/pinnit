@@ -123,7 +123,21 @@ final class Frontend {
 	 * @return string HTML.
 	 */
 	public static function render_button( int $item_id ): string {
-		$owner  = Identity::owner_for_write();
+		$owner = Identity::owner_for_write();
+
+		if ( is_wp_error( $owner ) && 'pinnit_login_required' === $owner->get_error_code() ) {
+			// Guests are disabled and the viewer is logged out: a disabled,
+			// non-interactive button (legacy parity for the login prompt).
+			return self::mount(
+				array(
+					'component'     => 'button',
+					'itemId'        => $item_id,
+					'loginRequired' => true,
+				),
+				'<button type="button" class="pinnit-button-fallback" disabled>' . esc_html__( 'Log in to use wishlists.', 'pinnit' ) . '</button>'
+			);
+		}
+
 		$pinned = ! is_wp_error( $owner ) && Repository::has_item( $owner, $item_id );
 
 		$props = array(
@@ -149,15 +163,16 @@ final class Frontend {
 	/**
 	 * Render a list mount.
 	 *
-	 * @param array{per_page?: int, share_box?: bool} $atts Attributes.
+	 * @param array{per_page?: int, share_box?: bool, show_count?: bool} $atts Attributes.
 	 * @return string HTML.
 	 */
 	public static function render_list( array $atts = array() ): string {
-		$per_page = isset( $atts['per_page'] ) ? max( 1, min( Repository::MAX_PER_PAGE, absint( $atts['per_page'] ) ) ) : 20;
-		$share_id = Share_View::requested_share_id();
+		$per_page   = isset( $atts['per_page'] ) ? max( 1, min( Repository::MAX_PER_PAGE, absint( $atts['per_page'] ) ) ) : 20;
+		$show_count = ! isset( $atts['show_count'] ) || (bool) $atts['show_count'];
+		$share_id   = Share_View::requested_share_id();
 
 		if ( null !== $share_id ) {
-			return self::render_shared_list( $share_id, $per_page );
+			return self::render_shared_list( $share_id, $per_page, $show_count );
 		}
 
 		$owner = Identity::owner_for_write();
@@ -187,10 +202,11 @@ final class Frontend {
 			'total'          => is_wp_error( $list ) ? 0 : (int) $list['total'],
 			'shared'         => false,
 			'shareBox'       => $share_box,
+			'showCount'      => $show_count,
 			'initialShareId' => is_string( $share_id ) ? $share_id : null,
 		);
 
-		$fallback = self::fallback_list( $items, $props['total'] );
+		$fallback = self::fallback_list( $items, $props['total'], $show_count );
 
 		return self::mount( $props, $fallback );
 	}
@@ -198,11 +214,12 @@ final class Frontend {
 	/**
 	 * Render a read-only shared list from a share ID.
 	 *
-	 * @param string $share_id Share identifier.
-	 * @param int    $per_page Page size.
+	 * @param string $share_id   Share identifier.
+	 * @param int    $per_page   Page size.
+	 * @param bool   $show_count Whether to display the item count.
 	 * @return string HTML.
 	 */
-	public static function render_shared_list( string $share_id, int $per_page ): string {
+	public static function render_shared_list( string $share_id, int $per_page, bool $show_count = true ): string {
 		$owner = Identity::owner_for_share( $share_id );
 
 		if ( is_wp_error( $owner ) ) {
@@ -226,9 +243,10 @@ final class Frontend {
 			'total'        => is_wp_error( $list ) ? 0 : (int) $list['total'],
 			'shared'       => true,
 			'shareId'      => $share_id,
+			'showCount'    => $show_count,
 		);
 
-		return self::mount( $props, self::fallback_list( $items, $props['total'] ) );
+		return self::mount( $props, self::fallback_list( $items, $props['total'], $show_count ) );
 	}
 
 	/**
@@ -255,16 +273,29 @@ final class Frontend {
 	/**
 	 * Server-rendered list fallback (useful without JavaScript).
 	 *
-	 * @param array<int, array{id: int, title: string, url: string}> $items Hydrated items of the first page.
-	 * @param int                                                    $total Total pinned items.
+	 * @param array<int, array{id: int, title: string, url: string}> $items     Hydrated items of the first page.
+	 * @param int                                                    $total     Total pinned items.
+	 * @param bool                                                   $show_count Whether to display the item count.
 	 * @return string HTML.
 	 */
-	private static function fallback_list( array $items, int $total ): string {
+	private static function fallback_list( array $items, int $total, bool $show_count = true ): string {
 		if ( empty( $items ) ) {
 			return '<p class="pinnit-list-fallback pinnit-list-fallback--empty">' . esc_html__( 'Your wishlist is empty.', 'pinnit' ) . '</p>';
 		}
 
-		$out = sprintf(
+		$out = '';
+
+		if ( $show_count && $total > 0 ) {
+			$out .= '<p class="pinnit-list-fallback__count">' . esc_html(
+				sprintf(
+					/* translators: %d: number of items. */
+					__( 'Total items: %d', 'pinnit' ),
+					$total
+				)
+			) . '</p>';
+		}
+
+		$out .= sprintf(
 			'<ul class="pinnit-list-fallback">%1$s</ul>',
 			implode(
 				'',

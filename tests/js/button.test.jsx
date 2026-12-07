@@ -122,3 +122,22 @@ describe( 'PinnitButton', () => {
 		);
 	} );
 } );
+
+describe( 'PinnitButton login-required state', () => {
+	it( 'renders a disabled login-required button without an api call', () => {
+		const api = vi.fn();
+		render(
+			<PinnitButton
+				itemId={ 12 }
+				initialState="none"
+				loginRequired={ true }
+				api={ api }
+			/>
+		);
+
+		const button = screen.getByRole( 'button' );
+		expect( button.disabled ).toBe( true );
+		expect( screen.getByText( 'Log in to use wishlists.' ) ).toBeTruthy();
+		expect( api ).not.toHaveBeenCalled();
+	} );
+} );

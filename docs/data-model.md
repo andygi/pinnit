@@ -52,6 +52,15 @@ Schema version is tracked in the `pinnit_schema_version` option. `Schema::instal
 - **Idempotent / retry-safe:** rows are processed in `id` order with a recorded `last_id` resume point; the destination unique key plus an exists-check make re-runs no-ops for already-imported rows. Re-running a completed migration is safe.
 - **Completion record:** the `pinnit_legacy_migration` option stores status (`idle`/`running`/`complete`/`failed`), counters (imported, skipped duplicates, skipped malformed, skipped missing posts, skipped guests), `last_id`, timestamps, and the source table name used.
 - **Batched:** default 100 rows per pass, configurable, so large tables do not build unbounded queries.
+- **Settings mapping:** on the first (fresh) run, the migration reads the legacy `gd_mylist_settings` option and maps the one setting with a safe Pinnit equivalent: `is_anonymous_allowed` → `guest_lists_enabled`. Retries never re-apply it. The legacy automatic-button and Font Awesome/icon settings have no direct equivalent and are recorded as skipped in the migration status (`settings_mapped`); automatic insertion is implemented in Phase 4B with its own Pinnit setting.
+
+## Personal data
+
+- **Export (authenticated lists):** Pinnit registers a WordPress personal-data exporter (`wp_privacy_personal_data_exporters`, key `pinnit`). For an email that resolves to a user, it exports every pinned item (item ID, title, URL) in pages of 100. Guest rows carry no email and cannot be attributed through this API.
+- **Erase (authenticated lists):** Pinnit registers an eraser (`wp_privacy_personal_data_erasers`, key `pinnit`). Erasure deletes every row for the resolved user and reports the removed count. Unknown emails are a reported no-op.
+- **Guest erasure:** guests have no account, so their erasure path is the "Clear list" control on their own wishlist (REST `DELETE /pinnit/v1/items` with the browser's guest identity), which deletes exactly the browser-bound rows.
+- **Guest retention/expiry rule:** the guest token cookie expires after 30 days. Rows are keyed by a hash of the token and are retained until the guest clears their list, the token's rows are cleared another way, or the site runs an explicit delete-on-uninstall. An expired cookie means the browser can no longer address the old rows (a fresh identity is issued); the orphaned rows stay in the table until uninstall cleanup — they are never re-attached to a new identity.
+- **Deactivation:** no storage changes; data is retained. Permanent deletion happens only through the explicit `delete_on_uninstall` choice (see Lifecycle above).
 
 ## Trust-boundary rules baked into the data layer
 

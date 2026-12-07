@@ -121,6 +121,42 @@ final class Repository {
 	}
 
 	/**
+	 * Remove every item from an owner's list.
+	 *
+	 * Guest erase path: guests have no WordPress account, so their only
+	 * erasure route is clearing the browser-bound list themselves.
+	 *
+	 * @param Owner $owner Server-derived owner.
+	 * @return array{status: string, removed: int}|\WP_Error
+	 */
+	public static function clear_items( Owner $owner ) {
+		if ( $owner->is_read_only() ) {
+			return self::error( 'pinnit_forbidden', __( 'Shared wishlists are read-only.', 'pinnit' ), 403 );
+		}
+
+		global $wpdb;
+		$table   = Schema::items_table();
+		$columns = $owner->columns();
+		$deleted = $wpdb->delete(
+			$table,
+			array(
+				'owner_type' => $columns['owner_type'],
+				'owner_ref'  => $columns['owner_ref'],
+			),
+			array( '%s', '%s' )
+		);
+
+		if ( false === $deleted ) {
+			return self::error( 'pinnit_delete_failed', __( 'The wishlist could not be cleared.', 'pinnit' ), 500 );
+		}
+
+		return array(
+			'status'  => 'cleared',
+			'removed' => (int) $deleted,
+		);
+	}
+
+	/**
 	 * List an owner's items, newest first, paginated.
 	 *
 	 * @param Owner                             $owner Owner (share-resolved owners are allowed here).

@@ -144,6 +144,60 @@ class ShortcodeTest extends TestCase {
 	}
 
 	/**
+	 * Legacy defaults match the legacy plugin: share_list and show_count
+	 * default to yes (planning/04a-legacy-audit.md §3).
+	 *
+	 * @return void
+	 */
+	public function test_legacy_list_defaults_match_legacy(): void {
+		wp_set_current_user( self::factory()->user->create() );
+
+		$props = $this->mount_props( do_shortcode( '[show_gd_mylist_list]' ) );
+
+		$this->assertTrue( $props['shareBox'], 'Legacy default share_list="yes".' );
+		$this->assertTrue( $props['showCount'], 'Legacy default show_count="yes".' );
+	}
+
+	/**
+	 * show_count renders a visible "Total items" line, and show_count="no"
+	 * suppresses it, like the legacy shortcode.
+	 *
+	 * @return void
+	 */
+	public function test_show_count_toggles_visible_count_line(): void {
+		$user_id = self::factory()->user->create();
+		wp_set_current_user( $user_id );
+		$post_id = self::factory()->post->create( array( 'post_title' => 'Counted Item' ) );
+		Repository::add_item( Owner::from_user( $user_id ), $post_id );
+
+		$with = do_shortcode( '[show_gd_mylist_list show_count="yes"]' );
+		$this->assertStringContainsString( 'Total items: 1', $with );
+		$this->assertTrue( $this->mount_props( $with )['showCount'] );
+
+		$without = do_shortcode( '[show_gd_mylist_list show_count="no"]' );
+		$this->assertStringNotContainsString( 'Total items:', $without );
+		$this->assertFalse( $this->mount_props( $without )['showCount'] );
+		$this->assertStringContainsString( 'Counted Item', $without, 'The list itself still renders.' );
+	}
+
+	/**
+	 * The legacy button alias tolerates styletarget and echo, which the
+	 * legacy plugin accepted but never acted on.
+	 *
+	 * @return void
+	 */
+	public function test_legacy_button_tolerates_styletarget_and_echo(): void {
+		$post_id = self::factory()->post->create();
+		wp_set_current_user( self::factory()->user->create() );
+
+		$html = do_shortcode( '[show_gd_mylist_btn item_id="' . $post_id . '" styletarget="sidebar" echo="true"]' );
+
+		$props = $this->mount_props( $html );
+		$this->assertSame( 'button', $props['component'] );
+		$this->assertSame( $post_id, $props['itemId'] );
+	}
+
+	/**
 	 * The legacy button alias renders the same mount as the new tag.
 	 *
 	 * @return void

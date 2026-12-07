@@ -219,3 +219,59 @@ describe( 'PinnitList', () => {
 		).toBeTruthy();
 	} );
 } );
+
+describe( 'PinnitList count and clearing', () => {
+	it( 'shows the total count when showCount is enabled', () => {
+		render(
+			<PinnitList
+				initialItems={ items }
+				total={ 2 }
+				perPage={ 20 }
+				showCount={ true }
+				api={ vi.fn() }
+			/>
+		);
+
+		expect( screen.getByText( 'Total items: 2' ) ).toBeTruthy();
+	} );
+
+	it( 'hides the count line when showCount is disabled', () => {
+		render(
+			<PinnitList
+				initialItems={ items }
+				total={ 2 }
+				perPage={ 20 }
+				showCount={ false }
+				api={ vi.fn() }
+			/>
+		);
+
+		expect( screen.queryByText( 'Total items: 2' ) ).toBeNull();
+	} );
+
+	it( 'clears the whole list via DELETE /items', async () => {
+		const api = vi
+			.fn()
+			.mockResolvedValue( { status: 'cleared', removed: 2 } );
+		render(
+			<PinnitList
+				initialItems={ items }
+				total={ 2 }
+				perPage={ 20 }
+				api={ api }
+			/>
+		);
+
+		fireEvent.click( screen.getByRole( 'button', { name: 'Clear list' } ) );
+
+		await waitFor( () =>
+			expect( screen.getByText( 'Your wishlist is empty.' ) ).toBeTruthy()
+		);
+		expect( api ).toHaveBeenCalledWith(
+			expect.objectContaining( {
+				path: '/pinnit/v1/items',
+				method: 'DELETE',
+			} )
+		);
+	} );
+} );

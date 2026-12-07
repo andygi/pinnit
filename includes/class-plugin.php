@@ -55,6 +55,7 @@ final class Plugin {
 		( new Frontend() )->register();
 		( new Shortcodes() )->register();
 		( new Block() )->register();
+		( new Privacy() )->register();
 
 		if ( defined( 'WP_CLI' ) && WP_CLI ) {
 			\WP_CLI::add_command( 'pinnit migrate-legacy', array( $this, 'run_legacy_migration' ) );

@@ -91,6 +91,14 @@ final class REST_Controller {
 						),
 					),
 				),
+				array(
+					// Clear the caller's whole list. This is the erasure path
+					// for guests, who have no WordPress account to attribute
+					// personal-data erasure requests to.
+					'methods'             => WP_REST_Server::DELETABLE,
+					'callback'            => array( $this, 'clear_items' ),
+					'permission_callback' => array( $this, 'can_write_list' ),
+				),
 			)
 		);
 
@@ -274,6 +282,28 @@ final class REST_Controller {
 		}
 
 		$result = Repository::remove_item( $owner, absint( $request->get_param( 'item_id' ) ) );
+
+		if ( is_wp_error( $result ) ) {
+			return $result;
+		}
+
+		return rest_ensure_response( $result );
+	}
+
+	/**
+	 * Clear the current owner's whole list. This is the erasure path for
+	 * guests, who have no WordPress account to attribute personal-data
+	 * erasure requests to.
+	 *
+	 * @return WP_REST_Response|WP_Error
+	 */
+	public function clear_items() {
+		$owner = Identity::owner_for_write();
+		if ( is_wp_error( $owner ) ) {
+			return $owner;
+		}
+
+		$result = Repository::clear_items( $owner );
 
 		if ( is_wp_error( $result ) ) {
 			return $result;

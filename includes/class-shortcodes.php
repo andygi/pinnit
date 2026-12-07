@@ -25,7 +25,9 @@ if ( ! defined( 'ABSPATH' ) ) {
  * - `[pinnit_list per_page="20" share_box="no"]` — the viewer's own list.
  *
  * Legacy aliases (same rendering, legacy attribute names):
- * - `[show_gd_mylist_btn item_id="123"]`
+ * - `[show_gd_mylist_btn item_id="123" styletarget="…" echo="…"]`
+ *   (`styletarget` and `echo` are accepted and ignored — see
+ *   planning/04a-legacy-audit.md §3.)
  * - `[show_gd_mylist_list share_list="yes" show_count="yes"]`
  *
  * All tags render a server-side mount point with a no-JavaScript fallback;
@@ -41,7 +43,7 @@ final class Shortcodes {
 	public function register(): void {
 		add_shortcode( 'pinnit_button', array( $this, 'render_button' ) );
 		add_shortcode( 'pinnit_list', array( $this, 'render_list' ) );
-		add_shortcode( 'show_gd_mylist_btn', array( $this, 'render_button' ) );
+		add_shortcode( 'show_gd_mylist_btn', array( $this, 'render_legacy_button' ) );
 		add_shortcode( 'show_gd_mylist_list', array( $this, 'render_legacy_list' ) );
 	}
 
@@ -75,6 +77,23 @@ final class Shortcodes {
 	}
 
 	/**
+	 * `[show_gd_mylist_btn]` with legacy attribute names.
+	 *
+	 * Legacy parity (planning/04a-legacy-audit.md §3): `item_id` selects the
+	 * item; `styletarget` was only copied into a data attribute and never
+	 * styled by the plugin; `echo` was extracted but never used. Both are
+	 * accepted and ignored so existing markup keeps working.
+	 *
+	 * @param array<string, mixed> $atts    Attributes.
+	 * @param string|null          $content Enclosed content (ignored).
+	 * @param string               $tag     Shortcode tag.
+	 * @return string
+	 */
+	public function render_legacy_button( $atts, $content = null, $tag = 'show_gd_mylist_btn' ): string {
+		return $this->render_button( $atts, $content, $tag );
+	}
+
+	/**
 	 * `[pinnit_list]`.
 	 *
 	 * @param array<string, mixed> $atts Attributes.
@@ -101,9 +120,12 @@ final class Shortcodes {
 	/**
 	 * `[show_gd_mylist_list]` with legacy attribute names.
 	 *
-	 * Legacy mapping: `share_list="yes"` enabled the share box; `show_count`
-	 * showed an item count. Pinnit always shows the count when the list is
-	 * non-empty, so `show_count` is accepted and ignored.
+	 * Legacy mapping (planning/04a-legacy-audit.md §3): `share_list="yes"`
+	 * (the legacy default) enabled the share box; `show_count="yes"` (also
+	 * the legacy default) displayed a "Total items" line, and `show_count`
+	 * values other than yes suppressed it. The legacy handler printed its
+	 * markup and returned nothing; Pinnit returns it, which places the list
+	 * in the same position without the print side effect.
 	 *
 	 * @param array<string, mixed> $atts Attributes.
 	 * @return string
@@ -111,7 +133,7 @@ final class Shortcodes {
 	public function render_legacy_list( $atts ): string {
 		$atts = shortcode_atts(
 			array(
-				'share_list' => 'no',
+				'share_list' => 'yes',
 				'show_count' => 'yes',
 			),
 			$atts,
@@ -120,8 +142,9 @@ final class Shortcodes {
 
 		return Frontend::render_list(
 			array(
-				'per_page'  => 20,
-				'share_box' => $this->is_truthy( $atts['share_list'] ),
+				'per_page'   => 20,
+				'share_box'  => $this->is_truthy( $atts['share_list'] ),
+				'show_count' => $this->is_truthy( $atts['show_count'] ),
 			)
 		);
 	}

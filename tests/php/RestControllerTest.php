@@ -148,6 +148,57 @@ class RestControllerTest extends TestCase {
 	}
 
 	/**
+	 * DELETE /items clears the whole list for the current owner. This is the
+	 * erasure path for guests, who have no WordPress account.
+	 *
+	 * @return void
+	 */
+	public function test_clear_items_route_removes_every_row(): void {
+		$user_id = self::factory()->user->create();
+		$first   = self::factory()->post->create();
+		$second  = self::factory()->post->create();
+		$this->add_items_via_repository( $user_id, array( $first, $second ) );
+		wp_set_current_user( $user_id );
+
+		$response = $this->dispatch( 'DELETE', '/pinnit/v1/items' );
+
+		$this->assertSame( 200, $response->get_status() );
+		$this->assertSame( 'cleared', $response->get_data()['status'] );
+		$this->assertSame( 2, $response->get_data()['removed'] );
+
+		$list = $this->dispatch( 'GET', '/pinnit/v1/items' );
+		$this->assertSame( 0, $list->get_data()['total'] );
+	}
+
+	/**
+	 * A guest can clear only their own browser-bound list.
+	 *
+	 * @return void
+	 */
+	public function test_guest_can_clear_own_list(): void {
+		$token                             = Identity::generate_token();
+		$_COOKIE[ Identity::GUEST_COOKIE ] = $token;
+		$post_id                           = self::factory()->post->create();
+		$this->dispatch( 'POST', '/pinnit/v1/items', array( 'item_id' => $post_id ) );
+
+		$response = $this->dispatch( 'DELETE', '/pinnit/v1/items' );
+
+		$this->assertSame( 200, $response->get_status() );
+		$this->assertSame( 1, $response->get_data()['removed'] );
+	}
+
+	/**
+	 * Clearing requires an identity, like every other write.
+	 *
+	 * @return void
+	 */
+	public function test_clear_items_requires_identity(): void {
+		$response = $this->dispatch( 'DELETE', '/pinnit/v1/items' );
+
+		$this->assertSame( 401, $response->get_status() );
+	}
+
+	/**
 	 * Guest identity comes from the cookie only; without it writes fail closed.
 	 *
 	 * @return void

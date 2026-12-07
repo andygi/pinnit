@@ -119,6 +119,52 @@ class MigrationTest extends TestCase {
 		$this->assertFalse( Repository::has_item( $guest, $this->post_b ) );
 	}
 
+	/**
+	 * Legacy settings with a safe Pinnit equivalent are mapped on the first
+	 * run only; retries never re-apply them.
+	 *
+	 * @return void
+	 */
+	public function test_migration_maps_legacy_settings_once(): void {
+		update_option( 'gd_mylist_settings', array( 'is_anonymous_allowed' => 'false' ) );
+		$this->create_legacy_table( array() );
+
+		$result = Migration::run();
+
+		$this->assertSame( 'complete', $result['status'] );
+		$this->assertFalse( Settings::get( 'guest_lists_enabled' ), 'Legacy anonymous=false disables guest lists.' );
+		$this->assertFalse( $result['settings_mapped']['mapped']['guest_lists_enabled'] );
+
+		// A retry must not re-apply settings, even if the legacy option changed.
+		update_option( 'gd_mylist_settings', array( 'is_anonymous_allowed' => 'true' ) );
+		$retry = Migration::run();
+
+		$this->assertSame( 'complete', $retry['status'] );
+		$this->assertFalse(
+			Settings::get( 'guest_lists_enabled' ),
+			'Settings map only on the fresh run; the retry keeps the mapped value.'
+		);
+
+		delete_option( 'gd_mylist_settings' );
+	}
+
+	/**
+	 * A missing legacy settings option records the skip and leaves Pinnit
+	 * settings untouched.
+	 *
+	 * @return void
+	 */
+	public function test_migration_without_legacy_settings_maps_nothing(): void {
+		delete_option( 'gd_mylist_settings' );
+		$this->create_legacy_table( array() );
+
+		$result = Migration::run();
+
+		$this->assertSame( 'complete', $result['status'] );
+		$this->assertSame( array(), $result['settings_mapped']['mapped'] );
+		$this->assertSame( 'missing', $result['settings_mapped']['skipped']['gd_mylist_settings'] );
+	}
+
 	public function test_malformed_rows_and_missing_posts_are_skipped(): void {
 		$this->create_legacy_table(
 			array(

@@ -263,6 +263,82 @@ class FrontendTest extends TestCase {
 	}
 
 	/**
+	 * With guest lists disabled and no viewer, the button renders a disabled
+	 * login-required state instead of an active add button (legacy parity
+	 * for the "Please login first" button).
+	 *
+	 * @return void
+	 */
+	public function test_button_login_required_when_guests_disabled(): void {
+		\Pinnit\Settings::save( array_merge( \Pinnit\Settings::all(), array( 'guest_lists_enabled' => false ) ) );
+		$post_id = self::factory()->post->create();
+
+		$html = Frontend::render_button( $post_id );
+
+		$props = $this->mount_props( $html );
+		$this->assertTrue( $props['loginRequired'] );
+		$this->assertStringContainsString( 'disabled', $html );
+		$this->assertStringContainsString( 'Log in to use wishlists.', $html );
+		$this->assertStringNotContainsString( 'aria-pressed', $html, 'No toggle state is offered.' );
+	}
+
+	/**
+	 * Content in a custom public post type is pinnable when the setting
+	 * allows it. WooCommerce products use this same mechanism when
+	 * WooCommerce is active.
+	 *
+	 * @return void
+	 */
+	public function test_custom_public_post_type_pinnable_when_allowed(): void {
+		register_post_type( 'pinnit_cpt_fixture', array( 'public' => true ) );
+		\Pinnit\Settings::save(
+			array_merge( \Pinnit\Settings::all(), array( 'allowed_post_types' => array( 'post', 'page', 'pinnit_cpt_fixture' ) ) )
+		);
+
+		try {
+			$user_id = self::factory()->user->create();
+			$cpt_id  = self::factory()->post->create(
+				array(
+					'post_type'  => 'pinnit_cpt_fixture',
+					'post_title' => 'Fixture Type Item',
+				)
+			);
+			Repository::add_item( Owner::from_user( $user_id ), $cpt_id );
+			wp_set_current_user( $user_id );
+
+			$html = Frontend::render_list();
+
+			$this->assertStringContainsString( 'Fixture Type Item', $html );
+			$this->assertSame( 1, $this->mount_props( $html )['total'] );
+		} finally {
+			unregister_post_type( 'pinnit_cpt_fixture' );
+		}
+	}
+
+	/**
+	 * Pinned content that is not published (private, draft) is hidden from
+	 * the display but stays counted, matching the legacy publish-only read.
+	 *
+	 * @return void
+	 */
+	public function test_list_omits_private_content_but_keeps_total(): void {
+		$user_id = self::factory()->user->create();
+		$private = self::factory()->post->create(
+			array(
+				'post_title'  => 'Private Item',
+				'post_status' => 'private',
+			)
+		);
+		Repository::add_item( Owner::from_user( $user_id ), $private );
+		wp_set_current_user( $user_id );
+
+		$html = Frontend::render_list();
+
+		$this->assertStringNotContainsString( 'Private Item', $html );
+		$this->assertSame( 1, $this->mount_props( $html )['total'], 'The row stays counted so pagination stays honest.' );
+	}
+
+	/**
 	 * Decode the data-pinnit props JSON out of a mount string.
 	 *
 	 * @param string $html Mount HTML.

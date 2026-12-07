@@ -95,6 +95,7 @@ final class Migration {
 				'source_table'         => '',
 				'started_at'           => '',
 				'completed_at'         => '',
+				'settings_mapped'      => array(),
 			),
 			is_array( $stored ) ? $stored : array()
 		);
@@ -130,7 +131,8 @@ final class Migration {
 			$state[ $counter ] = 0;
 		}
 		if ( '' === $state['started_at'] ) {
-			$state['started_at'] = current_time( 'mysql', true );
+			$state['started_at']      = current_time( 'mysql', true );
+			$state['settings_mapped'] = self::map_legacy_settings();
 		}
 		self::persist( $state );
 
@@ -145,6 +147,47 @@ final class Migration {
 		self::persist( $state );
 
 		return $state;
+	}
+
+	/**
+	 * Map legacy settings with a safe Pinnit equivalent. Runs once, on the
+	 * first (fresh) migration attempt; retries never re-apply.
+	 *
+	 * Mapped: `is_anonymous_allowed` → `guest_lists_enabled`. Recorded but
+	 * intentionally not mapped: `is_add_btn` (automatic insertion is a Phase
+	 * 4B surface), `is_fontawesome` and the icon classes (Pinnit ships local
+	 * assets and no icon-library loading; there is nothing to switch on).
+	 *
+	 * @return array<string, mixed> Mapping record for the migration status.
+	 */
+	private static function map_legacy_settings(): array {
+		$record = array(
+			'mapped'  => array(),
+			'skipped' => array(),
+		);
+
+		$legacy = get_option( 'gd_mylist_settings' );
+		if ( ! is_array( $legacy ) ) {
+			$record['skipped']['gd_mylist_settings'] = 'missing';
+
+			return $record;
+		}
+
+		if ( array_key_exists( 'is_anonymous_allowed', $legacy ) ) {
+			$guests = 'true' === $legacy['is_anonymous_allowed'];
+			Settings::save(
+				array_merge( Settings::all(), array( 'guest_lists_enabled' => $guests ) )
+			);
+			$record['mapped']['guest_lists_enabled'] = $guests;
+		}
+
+		foreach ( array( 'is_add_btn', 'is_fontawesome', 'fontawesome_btn_add', 'fontawesome_btn_remove', 'fontawesome_loading' ) as $key ) {
+			if ( array_key_exists( $key, $legacy ) ) {
+				$record['skipped'][ $key ] = (string) $legacy[ $key ];
+			}
+		}
+
+		return $record;
 	}
 
 	/**

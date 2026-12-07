@@ -28,6 +28,7 @@ function errorMessage( error, fallback ) {
  * @param {number}                                props.perPage        Page size.
  * @param {boolean}                               props.shared         Read-only shared view.
  * @param {boolean}                               props.shareBox       Show share-link management (own list).
+ * @param {boolean}                               props.showCount      Show the visible item count.
  * @param {string}                                props.initialShareId Existing share handle, if any.
  * @param {string}                                props.shareId        Share ID (shared view).
  * @param {boolean}                               props.invalidShare   The share link is not valid.
@@ -42,6 +43,7 @@ export function PinnitList( {
 	perPage = 20,
 	shared = false,
 	shareBox = false,
+	showCount = false,
 	initialShareId = null,
 	shareId = null,
 	invalidShare = false,
@@ -172,6 +174,25 @@ export function PinnitList( {
 		}
 	}, [ api, restNamespace ] );
 
+	const clearList = useCallback( async () => {
+		setError( '' );
+		try {
+			await api( {
+				path: `/${ restNamespace }/items`,
+				method: 'DELETE',
+			} );
+			setItems( [] );
+			setTotal( 0 );
+		} catch ( clearError ) {
+			setError(
+				errorMessage(
+					clearError,
+					__( 'The wishlist could not be cleared.', 'pinnit' )
+				)
+			);
+		}
+	}, [ api, restNamespace ] );
+
 	if ( invalidShare ) {
 		return (
 			<p className="pinnit-list__empty" role="status">
@@ -214,6 +235,16 @@ export function PinnitList( {
 				</p>
 			) }
 
+			{ showCount && total > 0 && (
+				<p className="pinnit-list__count">
+					{ sprintf(
+						/* translators: %d: number of items. */
+						__( 'Total items: %d', 'pinnit' ),
+						total
+					) }
+				</p>
+			) }
+
 			{ 0 === total && ! loading && (
 				<p className="pinnit-list__empty" role="status">
 					{ shared
@@ -224,6 +255,7 @@ export function PinnitList( {
 
 			{ items.length > 0 && (
 				<ul className="pinnit-list__items">
+					{ ' ' }
 					{ items.map( ( item ) => (
 						<li key={ item.id } className="pinnit-list__item">
 							<a href={ item.url }>{ item.title }</a>
@@ -247,6 +279,16 @@ export function PinnitList( {
 						</li>
 					) ) }
 				</ul>
+			) }
+
+			{ ! shared && total > 0 && (
+				<button
+					type="button"
+					className="pinnit-list__clear"
+					onClick={ clearList }
+				>
+					{ __( 'Clear list', 'pinnit' ) }
+				</button>
 			) }
 
 			{ loading && (

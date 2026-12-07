@@ -39,6 +39,7 @@ function HeartIcon( { filled } ) {
  * @param {Object}                                props               Component props.
  * @param {number}                                props.itemId        Post ID.
  * @param {string}                                props.initialState  `pinned` or `none`.
+ * @param {boolean}                               props.loginRequired Guest lists are disabled and the viewer is logged out.
  * @param {string}                                props.restNamespace REST namespace.
  * @param {( config: Object ) => Promise<Object>} props.api           Fetch function (overridable for tests).
  * @return {import('react').ReactElement} The button.
@@ -46,6 +47,7 @@ function HeartIcon( { filled } ) {
 export function PinnitButton( {
 	itemId,
 	initialState = 'none',
+	loginRequired = false,
 	restNamespace = 'pinnit/v1',
 	api = apiFetch,
 } ) {
@@ -90,6 +92,20 @@ export function PinnitButton( {
 			setBusy( false );
 		}
 	}, [ busy, itemId, pinned, restNamespace, api ] );
+
+	if ( loginRequired ) {
+		return (
+			<span className="pinnit-button-wrap">
+				<button
+					type="button"
+					className="pinnit-button is-login-required"
+					disabled
+				>
+					{ __( 'Log in to use wishlists.', 'pinnit' ) }
+				</button>
+			</span>
+		);
+	}
 
 	return (
 		<span className="pinnit-button-wrap">
