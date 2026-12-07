@@ -1,10 +1,10 @@
 # Pinnit product plan — context and design constraints
 
-The ordered execution sequence and phase gates live in [README.md](README.md) and `00-DISCOVERY.md` through `04-RELEASE.md`. This document retains cross-cutting design context and findings from the GD Mylist audit. Treat implementation facts below as observations to revalidate against the actual released version and closure report.
+The ordered execution sequence and phase gates live in [README.md](README.md) and `00-DISCOVERY.md` through `06-RELEASE.md`. This document retains cross-cutting design context and findings from the GD Mylist audit. Treat implementation facts below as observations to revalidate against the available legacy source; do not infer the closed release's exact contents or cause.
 
 ## Goal and boundaries
 
-Build Pinnit as a new, maintainable WordPress wishlist plugin with interactive React-based frontend and admin interfaces. The current repository is a legacy reference and possible migration source, not the new product's release repository. New implementation work belongs in a clean repository after Phase 0. No new listing should be represented as an approved fix or continuation of a legacy listing unless WordPress.org guidance permits that claim.
+Build Pinnit as a new, maintainable WordPress wishlist plugin with interactive React-based frontend and admin interfaces. The current repository is a legacy reference and possible migration source, not the new product's release repository. New implementation work belongs in a clean repository after Phase 0. The user has expanded v1's goal to a full, safe, tested replacement for GD Mylist's audited user features and integration surfaces; Phase 4 owns the parity matrix. No new listing should be represented as an approved fix or continuation of a legacy listing unless WordPress.org guidance permits that claim.
 
 Pinnit is the canonical product name. `pinnit` is a provisional slug until confirmed. “GD Mylist” and `gd-mylist` refer to the old plugin and its identifiers only.
 
@@ -44,7 +44,7 @@ pinnit/
 
 PHP owns WordPress integration, authorization, data access, migrations, REST endpoints, and rendering mount points. React handles interactive UI. Use `@wordpress/element` and `@wordpress/scripts` if compatible with the minimum WordPress version selected in Phase 0. Keep admin/frontend bundles separate and enqueue conditionally. Include only local runtime dependencies in the distributed package.
 
-A candidate API namespace is `pinnit/v1`. Its list/add/remove operations require schema validation, explicit permissions, safe bounded responses, and structured errors. Shortcodes remain a compatibility layer; a block is the new editor integration.
+A candidate API namespace is `pinnit/v1`. Its list/add/remove operations require schema validation, explicit permissions, safe bounded responses, and structured errors. Shortcodes remain a compatibility layer; a block is the new editor integration. Preserve or safely adapt legacy hooks, AJAX consumers, markup/data contracts, and share URLs as required by the Phase 4 parity matrix.
 
 ## Cross-cutting requirements
 

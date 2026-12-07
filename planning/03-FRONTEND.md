@@ -108,5 +108,7 @@ from `SAVEQUERIES`, response bodies summed for transfer):
   stays available for cleanup.
 - Share links carry the page URL the viewer is on + `?pinnit_share=`; the
   REST `share_url` (home URL) remains the documented canonical form.
-- Theme action/JS-globals compatibility from the legacy plugin is **not**
-  carried over in v1 (per Phase 0 decision to promise shortcode/block only).
+- Phase 3 shipped the v1 frontend scope. The user's 2026-12-07 decision
+  expands the overall product goal to full, safe GD Mylist feature/integration
+  parity; compatibility gaps listed above are explicit Phase 4 work and must
+  pass that phase's matrix before release planning.

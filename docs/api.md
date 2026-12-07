@@ -170,7 +170,8 @@ Response `200`: same hydrated payload as `GET /items`, with the same
 Errors: `403` `pinnit_sharing_disabled` (sharing disabled since the link was
 created), `404` `pinnit_invalid_share` (unknown or revoked share ID).
 
-## Not covered in Phase 3
+## Not covered by this REST namespace
 
-Nothing — the namespace covers items, sharing, and settings. Future versions
-may add export endpoints (Phase 5 planning).
+Personal-data export and erasure use WordPress privacy exporter/eraser hooks,
+not REST endpoints. Phase 4 implements these hooks and guest-list clearing;
+Phase 6 rechecks them as release criteria.

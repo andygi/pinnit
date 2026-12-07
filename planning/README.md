@@ -12,9 +12,11 @@ The requested working copy is `/Users/test/lavori/github/pinnit/pinnit-repo/`. T
 2. [01 — Secure foundation and data model](01-FOUNDATION.md)
 3. [02 — REST API and admin](02-API-ADMIN.md)
 4. [03 — Frontend, block, and shortcode](03-FRONTEND.md)
-5. [04 — Release and maintenance](04-RELEASE.md)
+5. [04 — GD Mylist feature parity](04-LEGACY-PARITY.md)
+6. [05 — Admin usability and basic-user documentation](05-ADMIN-AND-GUIDES.md)
+7. [06 — WordPress.org release and maintenance](06-RELEASE.md)
 
-The WordPress.org submission and SVN publishing workflow is defined in [Phase 4](04-RELEASE.md#wordpressorg-publishing-path). Do not start a later phase until its predecessor's exit criteria are met. Record decisions and evidence in the Pinnit repository. The name **Pinnit** and candidate slug `pinnit` may be used during development; confirm/change WordPress.org's generated slug after preparing the complete submission ZIP and before review begins. Any Plugin Team guidance about continuity is needed only if a continuity claim or policy question is introduced; do not make cause-specific claims. Account/licensing checks remain open.
+The ordered path is: implement the new frontend, close the full legacy behavior/integration parity matrix, improve admin usability and basic-user guidance, then prepare and publish the WordPress.org release. The SVN workflow is in [Phase 6](06-RELEASE.md#wordpressorg-publishing-path). Do not skip a phase gate. Record decisions and test evidence in this repository. The name **Pinnit** and candidate slug `pinnit` may be used during development; confirm/change WordPress.org's generated slug after preparing the complete submission ZIP and before review begins. Any Plugin Team guidance about continuity is needed only if a continuity claim or policy question is introduced; do not make cause-specific claims.
 
 ## Scope and decisions
 
@@ -23,11 +25,12 @@ The WordPress.org submission and SVN publishing workflow is defined in [Phase 4]
 - Use **pnpm** for all Pinnit JavaScript/package management and scripts. Do not use npm or Yarn for Pinnit. Commit `pnpm-lock.yaml`, pin the pnpm version through `packageManager`, and use frozen-lockfile installs in CI.
 - Treat GD Mylist behavior and identifiers as compatibility inputs. Import data only through an explicit, user-initiated, tested migration.
 - Target React through WordPress `@wordpress/element`; keep PHP responsible for WordPress integration and data access. Confirm the WordPress/PHP minimums against the chosen APIs before implementation.
-- Preserve the documented legacy shortcodes as v1 aliases and add a block. Guest lists, sharing, privacy, multisite, and uninstall retention require explicit decisions in Phase 0.
+- Phase 3 provides the new frontend, block, and the two documented shortcode aliases. Phase 4 expands the requirement to a safe, tested equivalent for every audited GD Mylist user feature and supported integration, including the legacy hooks and extension surfaces. Do not copy unsafe implementation details; record and obtain approval for any behavior that cannot be matched safely.
+- Phase 5 improves the admin experience and provides task-oriented instructions for basic WordPress users before release work begins.
 - v1 defaults to single-site WordPress 6.6+ / PHP 8.3+ and GPL-2.0-or-later pending rights review. Guest-list migration requires the matching legacy cookie in the current browser; no bulk guest import.
-- Phase 0 records the initial database test baseline (MySQL 8.4 or MariaDB 10.11), personal-data handling direction, v1 shortcode aliases, and verification stack. See [00-DISCOVERY.md](00-DISCOVERY.md); no performance baseline or CI run is claimed yet.
+- Phase 0 records the database baseline (MySQL 8.4 or MariaDB 10.11), personal-data handling direction, initial shortcode scope, and verification stack. See [00-DISCOVERY-RESULTS.md](00-DISCOVERY-RESULTS.md) for measurements and Phase 0 evidence.
 - Keep security, privacy, accessibility, localization, performance, license, and WordPress.org review requirements as release criteria, not post-release cleanup.
 
 ## Reference material
 
-The [Phase 0 findings](00-DISCOVERY-RESULTS.md) record the legacy behavior relevant to migration. They are not Pinnit's architecture specification. The [design context](PLAN.md) provides additional background; phase documents control execution order and gates.
+The [Phase 0 findings](00-DISCOVERY-RESULTS.md) record the legacy behavior relevant to migration and parity. They are not Pinnit's architecture specification. The [design context](PLAN.md) provides additional background; phase documents control execution order and gates.

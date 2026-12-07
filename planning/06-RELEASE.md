@@ -1,8 +1,8 @@
-# Phase 4 — Release and maintenance
+# Phase 6 — WordPress.org release and maintenance
 
 ## Prerequisites
 
-Phases 0–3 exit criteria are met. Do not submit a listing or release artifact until the final policy and compatibility reviews are current. Do not make claims that Pinnit fixes or succeeds GD Mylist; seek Plugin Team guidance before submission if such a continuity claim or policy question is introduced.
+Phases 0–5 exit criteria are met, including full legacy parity and the admin/basic-user guide. Do not submit a listing or release artifact until the final policy and compatibility reviews are current. Do not make claims that Pinnit fixes or succeeds GD Mylist; seek Plugin Team guidance before submission if such a continuity claim or policy question is introduced.
 
 ## Accounts and software
 
@@ -59,6 +59,7 @@ Before every SVN commit, confirm that the exact files and version are ready for 
 - [ ] Verify all bundled code, fonts, icons, source maps, licenses/notices, and human-readable source/build documentation.
 - [ ] Build the exact release zip; inspect contents for development dependencies, secrets, caches, local environment files, and unrelated files.
 - [ ] Run clean install, upgrade, user-initiated legacy migration, multisite scenarios if supported, deactivation retention, uninstall, and rollback against disposable data.
+- [ ] Re-run and record the Phase 4 WordPress personal-data exporter/eraser and guest-list clearing/retention tests against the accepted privacy decisions.
 - [ ] Recheck current WordPress.org submission and plugin guidelines, privacy, security, accessibility, and performance evidence; confirm any continuity wording with the Plugin Team before using it.
 - [ ] Require all CI checks, security review findings, migration tests, and release criteria to be signed off before submission.
 - [ ] Submit through the approved WordPress.org process and monitor review feedback and support channels after approval.
