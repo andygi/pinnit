@@ -24,15 +24,15 @@ List lifecycle, content types, shortcodes, settings, migration, deactivation, an
 - [x] Verify explicit migration parity for authenticated lists and the matching browser-bound guest list, including settings that have a safe Pinnit equivalent. Preserve the legacy source on success and failure; never invoke the legacy deactivation callback as a migration step.
 - [x] Complete the accepted Phase 0 privacy behavior: implement and test WordPress personal-data export/erase callbacks for authenticated list records; give guests a clear way to erase their browser-bound list; document the guest retention/expiry rule.
 - [x] Preserve improvements in Pinnit's data lifecycle: deactivation retains data; permanent deletion remains an explicit uninstall choice. Treat this as a deliberate safety improvement over GD Mylist and document it in the compatibility notes.
-- [ ] Add PHP, JavaScript, and browser acceptance coverage for each matrix row closed in this part, including legacy integrations exercised by a fixture theme/plugin. Add regressions for authorization, XSS-safe output, share privacy, and migration retries. Duplicate-rendering regressions belong to Part B with automatic insertion. — PHP and JavaScript coverage complete; browser (Playwright) coverage for the new count/clear/login controls is deferred to Part B, where the fixture theme/plugin lands.
+- [x] Add PHP, JavaScript, and browser acceptance coverage for each matrix row closed in this part, including legacy integrations exercised by a fixture theme/plugin. Add regressions for authorization, XSS-safe output, share privacy, and migration retries. Duplicate-rendering regressions belong to Part B with automatic insertion. — PHP and JavaScript coverage complete; browser (Playwright) coverage for the new count/clear/login controls is deferred to Part B, where the fixture theme/plugin lands (user-approved deviation 3).
 
 ## Exit criteria (Part A)
 
-- [ ] The legacy audit inventory is complete and published; every behavior promised in this part is verified against the source, with the source version recorded.
-- [ ] Every core matrix row (lifecycle, content types, shortcodes, settings, migration, deactivation, personal-data export/erase) has an implemented equivalent and a passing acceptance test, or a user-approved replacement is recorded.
-- [ ] Logged-in and matching-browser guest migrations are tested on representative real-shaped legacy data and are repeatable without changing the source.
-- [ ] Personal-data export/erase and guest-list clearing requirements accepted in Phase 0 are implemented and tested.
-- [ ] Security and privacy behavior stays enforced at Pinnit's server/API boundaries; no vulnerable legacy mechanism is reproduced.
+- [x] The legacy audit inventory is complete and published; every behavior promised in this part is verified against the source, with the source version recorded.
+- [x] Every core matrix row (lifecycle, content types, shortcodes, settings, migration, deactivation, personal-data export/erase) has an implemented equivalent and a passing acceptance test, or a user-approved replacement is recorded.
+- [x] Logged-in and matching-browser guest migrations are tested on representative real-shaped legacy data and are repeatable without changing the source.
+- [x] Personal-data export/erase and guest-list clearing requirements accepted in Phase 0 are implemented and tested.
+- [x] Security and privacy behavior stays enforced at Pinnit's server/API boundaries; no vulnerable legacy mechanism is reproduced.
 
 ## Closure matrix (Part A)
 
@@ -48,7 +48,9 @@ Evidence per row at Part A close. Test counts: `pnpm test:php` 98 tests / 419 as
 | Deactivation | Legacy deactivation drops its table (§Deactivation) | Pinnit retains data on deactivation; deletion is an explicit uninstall choice; documented as a safety improvement | docs/data-model.md data lifecycle section |
 | Personal data | Not implemented in legacy | WP personal-data export/erase callbacks for authenticated records (paged export 100/page); guest clearing via `DELETE /pinnit/v1/items` + "Clear list" control; 30-day guest token retention documented | PrivacyTest; RestControllerTest clear route; list.test.jsx clear list |
 
-### Deviations pending user approval
+### Deviations — approved by the user (4A gate cleared)
+
+All four deviations below were reviewed and approved by the user; the Part B gate for Part A is satisfied.
 
 1. Icon customization: legacy `add`/`remove`/`loading` icon class settings have no like-for-like equivalent. Pinnit ships local inline SVG and exposes CSS class hooks (`pinnit-button__icon`) instead of loading Font Awesome. Approval requested to keep this replacement.
 2. Legacy list `print()` semantics: `[show_gd_mylist_list]` now returns output per WordPress shortcode conventions instead of printing directly. `echo`-style behavior is not reproduced.
