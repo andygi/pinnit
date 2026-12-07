@@ -1,0 +1,275 @@
+<?php
+/**
+ * Frontend mount-point rendering tests.
+ *
+ * @package Pinnit
+ */
+
+namespace Pinnit\Tests;
+
+use Pinnit\Frontend;
+use Pinnit\Identity;
+use Pinnit\Owner;
+use Pinnit\Repository;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+/**
+ * @covers \Pinnit\Frontend
+ */
+class FrontendTest extends TestCase {
+
+	/**
+	 * Whether this test created the stub build manifest.
+	 *
+	 * @var bool
+	 */
+	private $stubbed_build = false;
+
+	/**
+	 * Register assets and reset request state.
+	 *
+	 * @return void
+	 */
+	public function setUp(): void {
+		parent::setUp();
+
+		$this->stub_build();
+		$this->reset_render_state();
+		do_action( 'init' );
+		unset( $_GET[ \Pinnit\Share_View::QUERY_ARG ] );
+		$_COOKIE = array();
+	}
+
+	/**
+	 * Remove the stub build manifest if we created it.
+	 *
+	 * @return void
+	 */
+	public function tearDown(): void {
+		if ( $this->stubbed_build ) {
+			unlink( PINNIT_PATH . 'build/frontend.asset.php' );
+		}
+
+		parent::tearDown();
+	}
+
+	/**
+	 * Create a minimal build/frontend.asset.php so asset registration can be
+	 * exercised without a JS build. Only when no real build exists.
+	 *
+	 * @return void
+	 */
+	private function stub_build(): void {
+		if ( file_exists( PINNIT_PATH . 'build/frontend.asset.php' ) ) {
+			return;
+		}
+
+		if ( ! is_dir( PINNIT_PATH . 'build' ) ) {
+			mkdir( PINNIT_PATH . 'build', 0755, true ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_mkdir -- test fixture.
+		}
+
+		file_put_contents( // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents -- test fixture.
+			PINNIT_PATH . 'build/frontend.asset.php',
+			'<?php return array( "dependencies" => array(), "version" => "test" );'
+		);
+		$this->stubbed_build = true;
+	}
+
+	/**
+	 * The button mount carries component props and a server-rendered fallback.
+	 *
+	 * @return void
+	 */
+	public function test_button_mount_markup(): void {
+		$post_id = self::factory()->post->create();
+		$owner   = Owner::from_user( self::factory()->user->create() );
+		Repository::add_item( $owner, $post_id );
+		wp_set_current_user( $owner->user_id() );
+
+		$html = Frontend::render_button( $post_id );
+
+		$this->assertStringContainsString( 'class="pinnit-root"', $html );
+		$this->assertStringContainsString( 'data-pinnit="', $html );
+
+		$props = $this->mount_props( $html );
+		$this->assertSame( 'button', $props['component'] );
+		$this->assertSame( $post_id, $props['itemId'] );
+		$this->assertSame( 'pinned', $props['initialState'] );
+		$this->assertNotEmpty( $props['restNonce'], 'Logged-in mounts carry the REST nonce.' );
+		$this->assertSame( 'pinnit/v1', $props['restNamespace'] );
+
+		$this->assertStringContainsString( 'aria-pressed="true"', $html );
+		$this->assertStringContainsString( 'Remove from wishlist', $html );
+	}
+
+	/**
+	 * A guest without a cookie sees the not-pinned state.
+	 *
+	 * @return void
+	 */
+	public function test_button_for_guest_defaults_to_unpinned(): void {
+		$post_id = self::factory()->post->create();
+
+		$html = Frontend::render_button( $post_id );
+
+		$props = $this->mount_props( $html );
+		$this->assertSame( 'none', $props['initialState'] );
+		$this->assertSame( '', $props['restNonce'], 'Guest mounts carry no REST nonce.' );
+		$this->assertStringContainsString( 'aria-pressed="false"', $html );
+	}
+
+	/**
+	 * The list mount renders a hydrated no-JS fallback and correct totals.
+	 *
+	 * @return void
+	 */
+	public function test_list_mount_renders_hydrated_fallback(): void {
+		$first  = self::factory()->post->create( array( 'post_title' => 'First Item' ) );
+		$second = self::factory()->post->create( array( 'post_title' => 'Second Item' ) );
+		$owner  = Owner::from_user( self::factory()->user->create() );
+		Repository::add_item( $owner, $first );
+		Repository::add_item( $owner, $second );
+		wp_set_current_user( $owner->user_id() );
+
+		$html = Frontend::render_list( array( 'per_page' => 20 ) );
+
+		$this->assertStringContainsString( '<ul class="pinnit-list-fallback">', $html );
+		$this->assertStringContainsString( 'Second Item', $html );
+		$this->assertStringContainsString( 'First Item', $html );
+		$this->assertStringContainsString( get_permalink( $first ), $html );
+
+		$props = $this->mount_props( $html );
+		$this->assertSame( 'list', $props['component'] );
+		$this->assertSame( 2, $props['total'] );
+		$this->assertCount( 2, $props['initialItems'] );
+		$this->assertSame( 'id', array_keys( $props['initialItems'][0] ) === array( 'id', 'title', 'url' ) ? 'id' : '', 'Hydrated items expose id, title, url.' );
+		$this->assertFalse( $props['shareBox'] );
+	}
+
+	/**
+	 * Deleted posts disappear from the display but not from the total.
+	 *
+	 * @return void
+	 */
+	public function test_fallback_omits_deleted_posts_but_keeps_total(): void {
+		$post_id = self::factory()->post->create( array( 'post_title' => 'Doomed Item' ) );
+		$owner   = Owner::from_user( self::factory()->user->create() );
+		Repository::add_item( $owner, $post_id );
+		wp_delete_post( $post_id, true );
+		wp_set_current_user( $owner->user_id() );
+
+		$html = Frontend::render_list();
+
+		$this->assertStringNotContainsString( 'Doomed Item', $html );
+		$props = $this->mount_props( $html );
+		$this->assertSame( 1, $props['total'], 'The row stays counted so pagination stays honest.' );
+		$this->assertSame( array(), $props['initialItems'] );
+	}
+
+	/**
+	 * With guest lists disabled and no identity, the list fails closed to a
+	 * login-required state.
+	 *
+	 * @return void
+	 */
+	public function test_list_login_required_state(): void {
+		\Pinnit\Settings::save( array_merge( \Pinnit\Settings::all(), array( 'guest_lists_enabled' => false ) ) );
+
+		$html = Frontend::render_list();
+
+		$props = $this->mount_props( $html );
+		$this->assertTrue( $props['loginRequired'] );
+		$this->assertStringContainsString( 'Log in to use wishlists.', $html );
+	}
+
+	/**
+	 * A valid share query parameter renders the read-only shared view.
+	 *
+	 * @return void
+	 */
+	public function test_share_query_renders_shared_view(): void {
+		$user_id = self::factory()->user->create();
+		$post_id = self::factory()->post->create( array( 'post_title' => 'Shared Item' ) );
+		$owner   = Owner::from_user( $user_id );
+		Repository::add_item( $owner, $post_id );
+		$share_id = Identity::ensure_share_id( $owner );
+		$this->assertIsString( $share_id );
+
+		$_GET[ \Pinnit\Share_View::QUERY_ARG ] = $share_id;
+
+		$html = Frontend::render_list();
+
+		$props = $this->mount_props( $html );
+		$this->assertTrue( $props['shared'] );
+		$this->assertSame( $share_id, $props['shareId'] );
+		$this->assertStringContainsString( 'Shared Item', $html );
+	}
+
+	/**
+	 * An invalid share ID renders the invalid-share state, not an error.
+	 *
+	 * @return void
+	 */
+	public function test_invalid_share_query_renders_invalid_state(): void {
+		// Well-formed but unknown: the shared view fails closed.
+		$_GET[ \Pinnit\Share_View::QUERY_ARG ] = str_repeat( 'a', 32 );
+
+		$html = Frontend::render_list();
+
+		$props = $this->mount_props( $html );
+		$this->assertTrue( $props['invalidShare'] );
+		$this->assertStringContainsString( 'not valid', $html );
+	}
+
+	/**
+	 * The share box only renders when both the attribute and the setting
+	 * allow it.
+	 *
+	 * @return void
+	 */
+	public function test_share_box_requires_setting(): void {
+		$user_id = self::factory()->user->create();
+		wp_set_current_user( $user_id );
+
+		$with = Frontend::render_list( array( 'share_box' => true ) );
+		$this->assertTrue( $this->mount_props( $with )['shareBox'] );
+
+		\Pinnit\Settings::save( array_merge( \Pinnit\Settings::all(), array( 'sharing_enabled' => false ) ) );
+
+		$without = Frontend::render_list( array( 'share_box' => true ) );
+		$this->assertFalse( $this->mount_props( $without )['shareBox'], 'A disabled sharing setting suppresses the share box.' );
+	}
+
+	/**
+	 * Assets are conditionally enqueued: only after a mount rendered.
+	 *
+	 * @return void
+	 */
+	public function test_assets_enqueue_only_when_mounted(): void {
+		$this->assertFalse(
+			wp_script_is( Frontend::SCRIPT_HANDLE, 'registered' ) && wp_script_is( Frontend::SCRIPT_HANDLE, 'enqueued' )
+		);
+
+		Frontend::render_button( self::factory()->post->create() );
+
+		$this->assertTrue( wp_script_is( Frontend::SCRIPT_HANDLE, 'enqueued' ), 'A rendered mount enqueues the bundle.' );
+		$this->assertTrue( wp_style_is( Frontend::SCRIPT_HANDLE, 'enqueued' ) );
+	}
+
+	/**
+	 * Decode the data-pinnit props JSON out of a mount string.
+	 *
+	 * @param string $html Mount HTML.
+	 * @return array<string, mixed>
+	 */
+	private function mount_props( string $html ): array {
+		$this->assertMatchesRegularExpression( '/data-pinnit="([^"]+)"/', $html );
+
+		preg_match( '/data-pinnit="([^"]+)"/', $html, $matches );
+
+		return json_decode( html_entity_decode( $matches[1] ), true );
+	}
+}

@@ -1,0 +1,329 @@
+<?php
+/**
+ * Frontend rendering: mount points, fallbacks, and conditional assets.
+ *
+ * @package Pinnit
+ */
+
+namespace Pinnit;
+
+use function add_action;
+use function esc_attr;
+use function get_permalink;
+use function get_post;
+use function get_posts;
+use function get_the_title;
+use function is_user_logged_in;
+use function wp_create_nonce;
+use function wp_enqueue_script;
+use function wp_enqueue_style;
+use function wp_json_encode;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+/**
+ * Renders Pinnit mount points for shortcodes, blocks, and future features.
+ *
+ * Every mount is a `<div data-pinnit="...">` element carrying safe initial
+ * props as JSON. Inside the element sits a server-rendered fallback (the
+ * current list page, or the button state) that stays useful when JavaScript
+ * fails; the React bundle replaces it on mount.
+ *
+ * Assets load only when a mount actually rendered: the first mount enqueues
+ * the frontend bundle, which WordPress prints in the page footer.
+ */
+final class Frontend {
+
+	/**
+	 * Script handle for the frontend bundle.
+	 */
+	public const SCRIPT_HANDLE = 'pinnit-frontend';
+
+	/**
+	 * CSS class marking a mount point.
+	 */
+	public const MOUNT_CLASS = 'pinnit-root';
+
+	/**
+	 * Whether a mount rendered on this request.
+	 *
+	 * @var bool
+	 */
+	private static $rendered = false;
+
+	/**
+	 * Register WordPress integration.
+	 *
+	 * @return void
+	 */
+	public function register(): void {
+		add_action( 'init', array( $this, 'register_assets' ) );
+	}
+
+	/**
+	 * Register (not enqueue) the frontend bundle.
+	 *
+	 * @return void
+	 */
+	public function register_assets(): void {
+		$asset_path = PINNIT_PATH . 'build/frontend.asset.php';
+		if ( ! is_readable( $asset_path ) ) {
+			return;
+		}
+
+		$metadata = require $asset_path; // phpcs:ignore WordPressVIPMinimum.Files.IncludingFile.IncludingNonPHPFile
+		$metadata = is_array( $metadata ) ? $metadata : array();
+
+		wp_register_script(
+			self::SCRIPT_HANDLE,
+			PINNIT_URL . 'build/frontend.js',
+			isset( $metadata['dependencies'] ) && is_array( $metadata['dependencies'] ) ? $metadata['dependencies'] : array(),
+			isset( $metadata['version'] ) ? (string) $metadata['version'] : PINNIT_VERSION,
+			true
+		);
+
+		wp_register_style( self::SCRIPT_HANDLE, PINNIT_URL . 'build/style-frontend.css', array(), isset( $metadata['version'] ) ? (string) $metadata['version'] : PINNIT_VERSION );
+		wp_style_add_data( self::SCRIPT_HANDLE, 'rtl', 'replace' );
+
+		wp_set_script_translations( self::SCRIPT_HANDLE, 'pinnit', PINNIT_PATH . 'languages' );
+	}
+
+	/**
+	 * Enqueue the bundle when a mount rendered on the page.
+	 *
+	 * @return void
+	 */
+	public static function mark_rendered(): void {
+		if ( self::$rendered ) {
+			return;
+		}
+		self::$rendered = true;
+
+		if ( wp_script_is( self::SCRIPT_HANDLE, 'registered' ) ) {
+			wp_enqueue_script( self::SCRIPT_HANDLE );
+			wp_enqueue_style( self::SCRIPT_HANDLE );
+		}
+	}
+
+	/**
+	 * Whether the bundle was registered (i.e. built).
+	 *
+	 * @return bool
+	 */
+	public static function has_bundle(): bool {
+		return wp_script_is( self::SCRIPT_HANDLE, 'registered' );
+	}
+
+	/**
+	 * Render a button mount for one item.
+	 *
+	 * @param int $item_id Post ID.
+	 * @return string HTML.
+	 */
+	public static function render_button( int $item_id ): string {
+		$owner  = Identity::owner_for_write();
+		$pinned = ! is_wp_error( $owner ) && Repository::has_item( $owner, $item_id );
+
+		$props = array(
+			'component'    => 'button',
+			'itemId'       => $item_id,
+			'initialState' => $pinned ? 'pinned' : 'none',
+		);
+
+		$label = $pinned
+			? __( 'Remove from wishlist', 'pinnit' )
+			: __( 'Add to wishlist', 'pinnit' );
+
+		return self::mount(
+			$props,
+			sprintf(
+				'<button type="button" class="pinnit-button-fallback" aria-pressed="%1$s">%2$s</button>',
+				$pinned ? 'true' : 'false',
+				esc_html( $label )
+			)
+		);
+	}
+
+	/**
+	 * Render a list mount.
+	 *
+	 * @param array{per_page?: int, share_box?: bool} $atts Attributes.
+	 * @return string HTML.
+	 */
+	public static function render_list( array $atts = array() ): string {
+		$per_page = isset( $atts['per_page'] ) ? max( 1, min( Repository::MAX_PER_PAGE, absint( $atts['per_page'] ) ) ) : 20;
+		$share_id = Share_View::requested_share_id();
+
+		if ( null !== $share_id ) {
+			return self::render_shared_list( $share_id, $per_page );
+		}
+
+		$owner = Identity::owner_for_write();
+		if ( is_wp_error( $owner ) ) {
+			$message = Settings::get( 'guest_lists_enabled' )
+				? __( 'Log in or keep browsing to start a wishlist.', 'pinnit' )
+				: __( 'Log in to use wishlists.', 'pinnit' );
+
+			return self::mount(
+				array(
+					'component'     => 'list',
+					'loginRequired' => true,
+				),
+				'<p class="pinnit-list-fallback pinnit-list-fallback--empty">' . esc_html( $message ) . '</p>'
+			);
+		}
+
+		$list      = Repository::get_items( $owner, array( 'per_page' => $per_page ) );
+		$items     = is_wp_error( $list ) ? array() : self::hydrate( $list['items'] );
+		$share_box = ! empty( $atts['share_box'] ) && Settings::get( 'sharing_enabled' );
+		$share_id  = $share_box ? Identity::find_share_id( $owner ) : null;
+
+		$props = array(
+			'component'      => 'list',
+			'perPage'        => $per_page,
+			'initialItems'   => $items,
+			'total'          => is_wp_error( $list ) ? 0 : (int) $list['total'],
+			'shared'         => false,
+			'shareBox'       => $share_box,
+			'initialShareId' => is_string( $share_id ) ? $share_id : null,
+		);
+
+		$fallback = self::fallback_list( $items, $props['total'] );
+
+		return self::mount( $props, $fallback );
+	}
+
+	/**
+	 * Render a read-only shared list from a share ID.
+	 *
+	 * @param string $share_id Share identifier.
+	 * @param int    $per_page Page size.
+	 * @return string HTML.
+	 */
+	public static function render_shared_list( string $share_id, int $per_page ): string {
+		$owner = Identity::owner_for_share( $share_id );
+
+		if ( is_wp_error( $owner ) ) {
+			return self::mount(
+				array(
+					'component'    => 'list',
+					'shared'       => true,
+					'invalidShare' => true,
+				),
+				'<p class="pinnit-list-fallback pinnit-list-fallback--empty">' . esc_html__( 'This wishlist link is not valid.', 'pinnit' ) . '</p>'
+			);
+		}
+
+		$list  = Repository::get_items( $owner, array( 'per_page' => $per_page ) );
+		$items = is_wp_error( $list ) ? array() : self::hydrate( $list['items'] );
+
+		$props = array(
+			'component'    => 'list',
+			'perPage'      => $per_page,
+			'initialItems' => $items,
+			'total'        => is_wp_error( $list ) ? 0 : (int) $list['total'],
+			'shared'       => true,
+			'shareId'      => $share_id,
+		);
+
+		return self::mount( $props, self::fallback_list( $items, $props['total'] ) );
+	}
+
+	/**
+	 * Common mount wrapper with request-level props.
+	 *
+	 * @param array<string, mixed> $props    Component props.
+	 * @param string               $fallback Server-rendered fallback HTML.
+	 * @return string HTML.
+	 */
+	private static function mount( array $props, string $fallback ): string {
+		self::mark_rendered();
+
+		$props['restNamespace'] = REST_Controller::NAMESPACE_V1;
+		$props['restNonce']     = is_user_logged_in() ? wp_create_nonce( 'wp_rest' ) : '';
+
+		return sprintf(
+			'<div class="%1$s" data-pinnit="%2$s">%3$s</div>',
+			esc_attr( self::MOUNT_CLASS ),
+			esc_attr( (string) wp_json_encode( $props ) ),
+			$fallback
+		);
+	}
+
+	/**
+	 * Server-rendered list fallback (useful without JavaScript).
+	 *
+	 * @param array<int, array{id: int, title: string, url: string}> $items Hydrated items of the first page.
+	 * @param int                                                    $total Total pinned items.
+	 * @return string HTML.
+	 */
+	private static function fallback_list( array $items, int $total ): string {
+		if ( empty( $items ) ) {
+			return '<p class="pinnit-list-fallback pinnit-list-fallback--empty">' . esc_html__( 'Your wishlist is empty.', 'pinnit' ) . '</p>';
+		}
+
+		$out = sprintf(
+			'<ul class="pinnit-list-fallback">%1$s</ul>',
+			implode(
+				'',
+				array_map(
+					static fn( array $item ): string => sprintf(
+						'<li><a href="%1$s">%2$s</a></li>',
+						esc_url( $item['url'] ),
+						esc_html( $item['title'] )
+					),
+					$items
+				)
+			)
+		);
+
+		if ( $total > count( $items ) ) {
+			// translators: %d: number of additional items on later pages.
+			$out .= '<p class="pinnit-list-fallback__more">' . esc_html( sprintf( __( '%d more items on later pages.', 'pinnit' ), $total - count( $items ) ) ) . '</p>';
+		}
+
+		return $out;
+	}
+
+	/**
+	 * Hydrate item IDs into {id, title, url} with one query.
+	 *
+	 * Unavailable posts (deleted, unpublished) are omitted from the display;
+	 * rows stay in storage and the counted total.
+	 *
+	 * @param int[] $ids Post IDs.
+	 * @return array<int, array{id: int, title: string, url: string}>
+	 */
+	public static function hydrate( array $ids ): array {
+		$ids = array_map( 'absint', $ids );
+
+		if ( empty( $ids ) ) {
+			return array();
+		}
+
+		$posts = get_posts(
+			array(
+				'post__in'            => $ids,
+				'post_type'           => Settings::get( 'allowed_post_types' ),
+				'post_status'         => 'publish',
+				'posts_per_page'      => count( $ids ),
+				'orderby'             => 'post__in',
+				'ignore_sticky_posts' => true,
+				'no_found_rows'       => true,
+			)
+		);
+
+		$items = array();
+		foreach ( $posts as $post ) {
+			$items[] = array(
+				'id'    => (int) $post->ID,
+				'title' => (string) get_the_title( $post ),
+				'url'   => (string) get_permalink( $post ),
+			);
+		}
+
+		return $items;
+	}
+}

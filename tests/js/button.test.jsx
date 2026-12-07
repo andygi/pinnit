@@ -1,0 +1,124 @@
+/**
+ * Tests for the Pinnit frontend pin button.
+ *
+ * @package
+ */
+
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
+import { PinnitButton } from '../../src/frontend/button.jsx';
+
+describe( 'PinnitButton', () => {
+	it( 'renders the unpinned state for a fresh item', () => {
+		render(
+			<PinnitButton itemId={ 12 } initialState="none" api={ vi.fn() } />
+		);
+
+		expect(
+			screen.getByRole( 'button' ).getAttribute( 'aria-pressed' )
+		).toBe( 'false' );
+		expect( screen.getByText( 'Add to wishlist' ) ).toBeTruthy();
+	} );
+
+	it( 'renders the pinned initial state from the server', () => {
+		render(
+			<PinnitButton itemId={ 12 } initialState="pinned" api={ vi.fn() } />
+		);
+
+		expect(
+			screen.getByRole( 'button' ).getAttribute( 'aria-pressed' )
+		).toBe( 'true' );
+		expect( screen.getByText( 'Remove from wishlist' ) ).toBeTruthy();
+	} );
+
+	it( 'pins via POST /items and announces the change', async () => {
+		const api = vi.fn().mockResolvedValue( { status: 'added' } );
+		render(
+			<PinnitButton itemId={ 12 } initialState="none" api={ api } />
+		);
+
+		fireEvent.click( screen.getByRole( 'button' ) );
+
+		await waitFor( () =>
+			expect(
+				screen.getByRole( 'button' ).getAttribute( 'aria-pressed' )
+			).toBe( 'true' )
+		);
+		expect( api ).toHaveBeenCalledWith(
+			expect.objectContaining( {
+				path: '/pinnit/v1/items',
+				method: 'POST',
+				data: { item_id: 12 },
+			} )
+		);
+		await waitFor( () =>
+			expect( screen.getByText( 'Added to your wishlist.' ) ).toBeTruthy()
+		);
+	} );
+
+	it( 'unpins via DELETE /items/:id', async () => {
+		const api = vi.fn().mockResolvedValue( { status: 'removed' } );
+		render(
+			<PinnitButton itemId={ 12 } initialState="pinned" api={ api } />
+		);
+
+		fireEvent.click( screen.getByRole( 'button' ) );
+
+		await waitFor( () =>
+			expect(
+				screen.getByRole( 'button' ).getAttribute( 'aria-pressed' )
+			).toBe( 'false' )
+		);
+		expect( api ).toHaveBeenCalledWith(
+			expect.objectContaining( {
+				path: '/pinnit/v1/items/12',
+				method: 'DELETE',
+			} )
+		);
+	} );
+
+	it( 'surfaces the server error and keeps the previous state', async () => {
+		const api = vi
+			.fn()
+			.mockRejectedValue( { message: 'Wishlist sharing is disabled.' } );
+		render(
+			<PinnitButton itemId={ 12 } initialState="none" api={ api } />
+		);
+
+		fireEvent.click( screen.getByRole( 'button' ) );
+
+		await waitFor( () =>
+			expect(
+				screen.getByText( 'Wishlist sharing is disabled.' )
+			).toBeTruthy()
+		);
+		expect(
+			screen.getByRole( 'button' ).getAttribute( 'aria-pressed' )
+		).toBe( 'false' );
+	} );
+
+	it( 'ignores clicks while a request is in flight', async () => {
+		let resolveRequest;
+		const api = vi
+			.fn()
+			.mockImplementation(
+				() => new Promise( ( resolve ) => ( resolveRequest = resolve ) )
+			);
+		render(
+			<PinnitButton itemId={ 12 } initialState="none" api={ api } />
+		);
+
+		const button = screen.getByRole( 'button' );
+		fireEvent.click( button );
+		fireEvent.click( button );
+
+		expect( api ).toHaveBeenCalledTimes( 1 );
+
+		resolveRequest( { status: 'added' } );
+		await waitFor( () =>
+			expect(
+				screen.getByRole( 'button' ).getAttribute( 'aria-pressed' )
+			).toBe( 'true' )
+		);
+	} );
+} );

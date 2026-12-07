@@ -38,10 +38,22 @@ List the caller's own pinned items, newest first.
 Response `200`:
 
 ```json
-{ "items": [42, 17], "total": 2, "page": 1, "per_page": 20 }
+{
+  "items": [
+    { "id": 42, "title": "Second Post", "url": "https://example.test/second-post/" },
+    { "id": 17, "title": "First Post", "url": "https://example.test/first-post/" }
+  ],
+  "total": 2,
+  "page": 1,
+  "per_page": 20
+}
 ```
 
-Out-of-range pages return an empty `items` array with `200`.
+`items` carries hydrated `{ id, title, url }` objects (one additional query,
+shared with the server-rendered fallback). Posts that are deleted or no
+longer published are omitted from `items` but remain in `total`, so
+pagination stays consistent with storage. Out-of-range pages return an empty
+`items` array with `200`.
 
 ### `POST /pinnit/v1/items`
 
@@ -103,8 +115,62 @@ Errors: `403` `pinnit_rest_forbidden` (missing capability), `400`
 `rest_invalid_param` (schema violation, e.g. a string where a boolean is
 required), `500` `pinnit_settings_save_failed` (persistence failure).
 
-## Not covered in Phase 2
+### `POST /pinnit/v1/share`
 
-Share-link management and shared-list reads (`/share`, `/share/{id}`) arrive
-with the Phase 3 frontend work; the identity and repository contracts they
-will use are already tested in Phase 1.
+Create (or return) the caller's read-only share handle. Requires
+`sharing_enabled` and a writable list identity (same permission model as
+`/items`).
+
+Response `200`:
+
+```json
+{
+  "share_id": "e5f1c2…32 hex chars",
+  "share_url": "https://example.test/?pinnit_share=e5f1c2…",
+  "read_only": true
+}
+```
+
+Creation is idempotent: a second call returns the existing handle. `share_url`
+is the canonical home-page URL; the frontend share box links to the page the
+visitor is on (any page rendering a `[pinnit_list]`) with the same
+`pinnit_share` query argument.
+
+Errors: `403` `pinnit_sharing_disabled` (sharing disabled),
+`401` `pinnit_guest_identity_required` / `pinnit_login_required`.
+
+### `DELETE /pinnit/v1/share`
+
+Revoke the caller's own share handle. Only the owner can revoke, and the
+route resolves the handle from the authenticated identity — a request can
+never revoke someone else's share.
+
+Response `200` `{ "status": "revoked" }` or `200`
+`{ "status": "not_found" }` when no share handle exists.
+
+Revocation takes effect immediately: the share URL stops resolving with
+`404 pinnit_invalid_share`.
+
+### `GET /pinnit/v1/share/{share_id}`
+
+Read-only view of a shared list. **Bearer-token semantics:** knowing the
+32-hex-character share ID grants read access; no nonce or authentication is
+required, and no write is possible through this route. The ID is unguessable
+(128 bits of CSPRNG output) and the route regex rejects malformed IDs with
+`404`.
+
+| Query param | Type    | Default | Notes                            |
+| ----------- | ------- | ------- | -------------------------------- |
+| `page`      | integer | 1       | Minimum 1.                       |
+| `per_page`  | integer | 20      | Bounded to 100 (repository cap). |
+
+Response `200`: same hydrated payload as `GET /items`, with the same
+`X-WP-Total` / `X-WP-TotalPages` headers.
+
+Errors: `403` `pinnit_sharing_disabled` (sharing disabled since the link was
+created), `404` `pinnit_invalid_share` (unknown or revoked share ID).
+
+## Not covered in Phase 3
+
+Nothing — the namespace covers items, sharing, and settings. Future versions
+may add export endpoints (Phase 5 planning).

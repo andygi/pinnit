@@ -1,0 +1,23 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "pinnit/list",
+	"title": "Pinnit Wishlist",
+	"category": "widgets",
+	"description": "Shows the visitor's Pinnit wishlist, with optional share-link management.",
+	"textdomain": "pinnit",
+	"attributes": {
+		"perPage": {
+			"type": "number",
+			"default": 20
+		},
+		"shareBox": {
+			"type": "boolean",
+			"default": false
+		}
+	},
+	"supports": {
+		"html": false
+	},
+	"editorScript": "pinnit-block-editor"
+}

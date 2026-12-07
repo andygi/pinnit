@@ -13,5 +13,7 @@ module.exports = {
 	...config,
 	entry: {
 		admin: './src/admin/settings.jsx',
+		frontend: './src/frontend/index.jsx',
+		block: './src/block/index.jsx',
 	},
 };

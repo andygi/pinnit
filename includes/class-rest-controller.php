@@ -113,6 +113,48 @@ final class REST_Controller {
 
 		register_rest_route(
 			self::NAMESPACE_V1,
+			'/share',
+			array(
+				array(
+					'methods'             => WP_REST_Server::CREATABLE,
+					'callback'            => array( $this, 'create_share' ),
+					'permission_callback' => array( $this, 'can_write_list' ),
+				),
+				array(
+					'methods'             => WP_REST_Server::DELETABLE,
+					'callback'            => array( $this, 'revoke_share' ),
+					'permission_callback' => array( $this, 'can_write_list' ),
+				),
+			)
+		);
+
+		register_rest_route(
+			self::NAMESPACE_V1,
+			'/share/(?P<share_id>[a-f0-9]{32})',
+			array(
+				'methods'             => WP_REST_Server::READABLE,
+				'callback'            => array( $this, 'get_shared_items' ),
+				'permission_callback' => '__return_true',
+				'args'                => array(
+					'page'     => array(
+						'type'              => 'integer',
+						'default'           => 1,
+						'minimum'           => 1,
+						'sanitize_callback' => 'absint',
+					),
+					'per_page' => array(
+						'type'              => 'integer',
+						'default'           => 20,
+						'minimum'           => 1,
+						'maximum'           => Repository::MAX_PER_PAGE,
+						'sanitize_callback' => 'absint',
+					),
+				),
+			)
+		);
+
+		register_rest_route(
+			self::NAMESPACE_V1,
 			'/settings',
 			array(
 				array(
@@ -189,7 +231,7 @@ final class REST_Controller {
 			return $result;
 		}
 
-		$response = rest_ensure_response( $result );
+		$response = rest_ensure_response( $this->hydrated_payload( $result ) );
 		$total    = (int) $result['total'];
 		$response->header( 'X-WP-Total', (string) $total );
 		$response->header( 'X-WP-TotalPages', (string) (int) ceil( $total / max( 1, (int) $result['per_page'] ) ) );
@@ -284,6 +326,117 @@ final class REST_Controller {
 		}
 
 		return rest_ensure_response( Settings::all() );
+	}
+
+	/**
+	 * Create (or return) the share handle for the current owner.
+	 *
+	 * @return WP_REST_Response|WP_Error
+	 */
+	public function create_share() {
+		if ( ! Settings::get( 'sharing_enabled' ) ) {
+			return new WP_Error(
+				'pinnit_sharing_disabled',
+				__( 'Wishlist sharing is disabled.', 'pinnit' ),
+				array( 'status' => 403 )
+			);
+		}
+
+		$owner = Identity::owner_for_write();
+		if ( is_wp_error( $owner ) ) {
+			return $owner;
+		}
+
+		$share_id = Identity::ensure_share_id( $owner );
+
+		if ( is_wp_error( $share_id ) ) {
+			return $share_id;
+		}
+
+		return rest_ensure_response(
+			array(
+				'share_id'  => $share_id,
+				'share_url' => $this->build_share_url( $share_id ),
+				'read_only' => true,
+			)
+		);
+	}
+
+	/**
+	 * Revoke the current owner's share handle.
+	 *
+	 * @return WP_REST_Response|WP_Error
+	 */
+	public function revoke_share() {
+		$owner = Identity::owner_for_write();
+		if ( is_wp_error( $owner ) ) {
+			return $owner;
+		}
+
+		$revoked = Identity::revoke_share_for( $owner );
+
+		return rest_ensure_response( array( 'status' => $revoked ? 'revoked' : 'not_found' ) );
+	}
+
+	/**
+	 * Read a shared list. Bearer token semantics: knowing the share ID grants
+	 * read-only access; writes are impossible through this route.
+	 *
+	 * @param WP_REST_Request $request Request.
+	 * @return WP_REST_Response|WP_Error
+	 */
+	public function get_shared_items( WP_REST_Request $request ) {
+		$owner = Identity::owner_for_share( (string) $request->get_param( 'share_id' ) );
+
+		if ( is_wp_error( $owner ) ) {
+			return $owner;
+		}
+
+		$result = Repository::get_items(
+			$owner,
+			array(
+				'page'     => $request->get_param( 'page' ),
+				'per_page' => $request->get_param( 'per_page' ),
+			)
+		);
+
+		if ( is_wp_error( $result ) ) {
+			return $result;
+		}
+
+		$response = rest_ensure_response( $this->hydrated_payload( $result ) );
+		$total    = (int) $result['total'];
+		$response->header( 'X-WP-Total', (string) $total );
+		$response->header( 'X-WP-TotalPages', (string) (int) ceil( $total / max( 1, (int) $result['per_page'] ) ) );
+
+		return $response;
+	}
+
+	/**
+	 * Turn a repository list result into an API payload.
+	 *
+	 * `items` carries hydrated `{id, title, url}` objects (one extra query,
+	 * shared with the no-JS fallback). Unavailable posts (deleted,
+	 * unpublished) are omitted from `items` but remain in `total`, so the
+	 * frontend pagination stays consistent with storage.
+	 *
+	 * @param array{items: int[], total: int, page: int, per_page: int} $result Repository result.
+	 * @return array<string, mixed>
+	 */
+	private function hydrated_payload( array $result ): array {
+		$result['items'] = Frontend::hydrate( $result['items'] );
+
+		return $result;
+	}
+
+	/**
+	 * Build the canonical share URL for a share ID.
+	 *
+	 * @param string $share_id Share identifier.
+	 * @return string
+	 */
+	private function build_share_url( string $share_id ): string {
+		return Share_View::share_url( $share_id );
 	}
 
 	/**

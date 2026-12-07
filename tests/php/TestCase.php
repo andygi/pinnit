@@ -7,6 +7,7 @@
 
 namespace Pinnit\Tests;
 
+use Pinnit\Frontend;
 use Pinnit\Schema;
 use Pinnit\Settings;
 
@@ -100,6 +101,26 @@ abstract class TestCase extends \WP_UnitTestCase {
 		}
 
 		return $table;
+	}
+
+	/**
+	 * Reset request-scoped render state that persists across tests: the
+	 * conditional-enqueue flag, the script/style queue, and the block
+	 * registry entry created by earlier init hooks.
+	 *
+	 * @return void
+	 */
+	protected function reset_render_state(): void {
+		$rendered = new \ReflectionProperty( Frontend::class, 'rendered' );
+		$rendered->setAccessible( true );
+		$rendered->setValue( null, false );
+
+		wp_dequeue_script( Frontend::SCRIPT_HANDLE );
+		wp_dequeue_style( Frontend::SCRIPT_HANDLE );
+
+		if ( \WP_Block_Type_Registry::get_instance()->is_registered( 'pinnit/list' ) ) {
+			unregister_block_type( 'pinnit/list' );
+		}
 	}
 
 	/**

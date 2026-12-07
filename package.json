@@ -9,11 +9,15 @@
     "@playwright/test": "^1.65.2",
     "@testing-library/react": "^16.3.3",
     "@wordpress/api-fetch": "^8.3.0",
+    "@wordpress/block-editor": "^20.2.0",
+    "@wordpress/blocks": "^17.3.0",
     "@wordpress/components": "^45.1.0",
+    "@wordpress/dom-ready": "^5.3.0",
     "@wordpress/element": "^10.3.0",
     "@wordpress/env": "^12.3.0",
     "@wordpress/i18n": "^7.3.0",
     "@wordpress/scripts": "^37.3.0",
+    "@wordpress/server-side-render": "^7.3.0",
     "jsdom": "^31.0.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
@@ -31,6 +35,7 @@
     "lint:php:standards": "docker run --rm -v \"$PWD:/app\" -w /app composer:2 composer lint",
     "test:php": "wp-env run tests-cli --env-cwd=wp-content/plugins/$(basename \"$PWD\") php vendor/bin/phpunit",
     "test:js": "vitest run",
+    "test:e2e": "playwright test",
     "license:inventory": "node scripts/license-inventory.mjs"
   }
 }

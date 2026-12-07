@@ -123,6 +123,29 @@ final class Identity {
 	}
 
 	/**
+	 * The owner's existing share handle, if any. Never creates one.
+	 *
+	 * @param Owner $owner Server-derived owner.
+	 * @return string|null Share ID, or null when none exists.
+	 */
+	public static function find_share_id( Owner $owner ): ?string {
+		global $wpdb;
+		$table   = Schema::shares_table();
+		$columns = $owner->columns();
+
+		$existing = $wpdb->get_var(
+			$wpdb->prepare(
+				'SELECT share_id FROM %i WHERE owner_type = %s AND owner_ref = %s',
+				$table,
+				$columns['owner_type'],
+				$columns['owner_ref']
+			)
+		);
+
+		return is_string( $existing ) && '' !== $existing ? $existing : null;
+	}
+
+	/**
 	 * Create (or return) the share handle for an owner. Read handles only.
 	 *
 	 * @param Owner $owner Server-derived owner.
@@ -140,14 +163,7 @@ final class Identity {
 		global $wpdb;
 		$table    = Schema::shares_table();
 		$columns  = $owner->columns();
-		$existing = $wpdb->get_var(
-			$wpdb->prepare(
-				'SELECT share_id FROM %i WHERE owner_type = %s AND owner_ref = %s',
-				$table,
-				$columns['owner_type'],
-				$columns['owner_ref']
-			)
-		);
+		$existing = self::find_share_id( $owner );
 
 		if ( is_string( $existing ) && '' !== $existing ) {
 			return $existing;
@@ -200,6 +216,31 @@ final class Identity {
 				'owner_ref'  => $columns['owner_ref'],
 			),
 			array( '%s', '%s', '%s' )
+		);
+	}
+
+	/**
+	 * Revoke the caller's own share handle, whatever its ID.
+	 *
+	 * @param Owner $owner Server-derived owner.
+	 * @return bool True when a share row was deleted.
+	 */
+	public static function revoke_share_for( Owner $owner ): bool {
+		if ( $owner->is_read_only() ) {
+			return false;
+		}
+
+		global $wpdb;
+		$table   = Schema::shares_table();
+		$columns = $owner->columns();
+
+		return (bool) $wpdb->delete(
+			$table,
+			array(
+				'owner_type' => $columns['owner_type'],
+				'owner_ref'  => $columns['owner_ref'],
+			),
+			array( '%s', '%s' )
 		);
 	}
 

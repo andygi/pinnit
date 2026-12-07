@@ -30,5 +30,6 @@
 - Run PHP coding standards with `pnpm lint:php:standards` (both PHPCS rulesets through the `composer:2` Docker image; install dev dependencies first with `docker run --rm -v "$PWD:/app" -w /app composer:2 composer install`).
 - Run the JS test suite with `pnpm test:js` (Vitest, jsdom — no containers needed). `pnpm build` produces `build/*.js` + generated asset metadata consumed by the PHP enqueuers; React sources live in `src/` and may use JSX (`.jsx`).
 - `pnpm lint:js` is a syntax check only; `pnpm lint:js:wp` runs the WordPress ESLint rules over `src/` and `tests/js/`.
+- Run the browser e2e suite with `pnpm test:e2e` (Playwright, chromium; needs `pnpm env:start` first — it creates fixtures on the dev site and an admin session in `tests/e2e/.auth/`). `tests/e2e/perf-measure.mjs` is a manual measurement script, not part of the suite.
 - pnpm's install-script allowlist is `allowBuilds` in `pnpm-workspace.yaml` (pnpm 12 ignores the `package.json` `pnpm` field for this); keep it narrow.
 - CI mirrors the same commands with `setup-php` and wp-env; see `.github/workflows/ci.yml`.

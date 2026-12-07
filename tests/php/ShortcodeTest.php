@@ -1,0 +1,206 @@
+<?php
+/**
+ * Shortcode registration and legacy alias tests.
+ *
+ * @package Pinnit
+ */
+
+namespace Pinnit\Tests;
+
+use Pinnit\Owner;
+use Pinnit\Repository;
+use Pinnit\Shortcodes;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+/**
+ * @covers \Pinnit\Shortcodes
+ */
+class ShortcodeTest extends TestCase {
+
+	/**
+	 * The service under test.
+	 *
+	 * @var Shortcodes
+	 */
+	private $shortcodes;
+
+	/**
+	 * Register shortcodes for every test.
+	 *
+	 * @return void
+	 */
+	public function setUp(): void {
+		parent::setUp();
+
+		$this->shortcodes = new Shortcodes();
+		$this->shortcodes->register();
+
+		$this->reset_render_state();
+	}
+
+	/**
+	 * All four tags register, including the agreed legacy aliases.
+	 *
+	 * @return void
+	 */
+	public function test_all_tags_register(): void {
+		$this->assertTrue( shortcode_exists( 'pinnit_button' ) );
+		$this->assertTrue( shortcode_exists( 'pinnit_list' ) );
+		$this->assertTrue( shortcode_exists( 'show_gd_mylist_btn' ), 'Legacy alias retained per Phase 0 policy.' );
+		$this->assertTrue( shortcode_exists( 'show_gd_mylist_list' ), 'Legacy alias retained per Phase 0 policy.' );
+	}
+
+	/**
+	 * `[pinnit_button item_id]` renders a pinned-state mount.
+	 *
+	 * @return void
+	 */
+	public function test_pinnit_button_renders_mount(): void {
+		$post_id = self::factory()->post->create();
+		wp_set_current_user( self::factory()->user->create() );
+
+		$html = do_shortcode( '[pinnit_button item_id="' . $post_id . '"]' );
+
+		$this->assertStringContainsString( 'data-pinnit="', $html );
+		$this->assertSame( $post_id, $this->mount_props( $html )['itemId'] );
+	}
+
+	/**
+	 * Without item_id, the button falls back to the current loop post.
+	 *
+	 * @return void
+	 */
+	public function test_pinnit_button_defaults_to_current_post(): void {
+		$post_id = self::factory()->post->create();
+		wp_set_current_user( self::factory()->user->create() );
+		$this->go_to( get_permalink( $post_id ) );
+
+		$html = do_shortcode( '[pinnit_button]' );
+
+		$this->assertStringContainsString( 'data-pinnit="', $html );
+		$this->assertSame( $post_id, $this->mount_props( $html )['itemId'] );
+	}
+
+	/**
+	 * Outside the loop and without item_id, the shortcode renders nothing
+	 * (and therefore enqueues no assets).
+	 *
+	 * @return void
+	 */
+	public function test_pinnit_button_without_item_renders_nothing(): void {
+		$this->assertSame( '', do_shortcode( '[pinnit_button]' ) );
+		$this->assertFalse( wp_script_is( \Pinnit\Frontend::SCRIPT_HANDLE, 'enqueued' ) );
+	}
+
+	/**
+	 * `[pinnit_list]` renders the list mount with per_page respected.
+	 *
+	 * @return void
+	 */
+	public function test_pinnit_list_renders_mount(): void {
+		wp_set_current_user( self::factory()->user->create() );
+
+		$html = do_shortcode( '[pinnit_list per_page="7"]' );
+
+		$props = $this->mount_props( $html );
+		$this->assertSame( 'list', $props['component'] );
+		$this->assertSame( 7, $props['perPage'] );
+	}
+
+	/**
+	 * The share_box attribute only surfaces sharing when the setting allows.
+	 *
+	 * @return void
+	 */
+	public function test_share_box_attribute_is_gated(): void {
+		wp_set_current_user( self::factory()->user->create() );
+
+		$enabled = do_shortcode( '[pinnit_list share_box="yes"]' );
+		$this->assertTrue( $this->mount_props( $enabled )['shareBox'] );
+
+		\Pinnit\Settings::save( array_merge( \Pinnit\Settings::all(), array( 'sharing_enabled' => false ) ) );
+
+		$disabled = do_shortcode( '[pinnit_list share_box="yes"]' );
+		$this->assertFalse( $this->mount_props( $disabled )['shareBox'] );
+	}
+
+	/**
+	 * The legacy list alias maps share_list to the share box and tolerates
+	 * the show_count attribute.
+	 *
+	 * @return void
+	 */
+	public function test_legacy_list_alias_maps_attributes(): void {
+		wp_set_current_user( self::factory()->user->create() );
+
+		$html = do_shortcode( '[show_gd_mylist_list share_list="yes" show_count="yes"]' );
+
+		$props = $this->mount_props( $html );
+		$this->assertSame( 'list', $props['component'] );
+		$this->assertTrue( $props['shareBox'], 'share_list="yes" maps to the share box.' );
+	}
+
+	/**
+	 * The legacy button alias renders the same mount as the new tag.
+	 *
+	 * @return void
+	 */
+	public function test_legacy_button_alias_renders(): void {
+		$post_id = self::factory()->post->create();
+		wp_set_current_user( self::factory()->user->create() );
+
+		$legacy  = do_shortcode( '[show_gd_mylist_btn item_id="' . $post_id . '"]' );
+		$current = do_shortcode( '[pinnit_button item_id="' . $post_id . '"]' );
+
+		$this->assertSame(
+			$this->mount_props( $legacy ),
+			$this->mount_props( $current ),
+			'Alias and new tag render identical props.'
+		);
+	}
+
+	/**
+	 * Guest owners see their own list through the shortcode.
+	 *
+	 * @return void
+	 */
+	public function test_guest_sees_own_list(): void {
+		$_COOKIE[ \Pinnit\Identity::GUEST_COOKIE ] = \Pinnit\Identity::generate_token();
+		$post_id                                   = self::factory()->post->create( array( 'post_title' => 'Guest Pinned' ) );
+
+		$guest  = \Pinnit\Identity::owner_for_write();
+		$result = Repository::add_item( $guest, $post_id );
+		$this->assertNotWPError( $result );
+
+		$html = do_shortcode( '[pinnit_list]' );
+
+		$this->assertStringContainsString( 'Guest Pinned', $html );
+		$this->assertSame( 1, $this->mount_props( $html )['total'] );
+	}
+
+	/**
+	 * Extract the decoded data-pinnit props of the first mount in HTML.
+	 *
+	 * @param string $html Rendered HTML.
+	 * @return array<string, mixed>
+	 */
+	private function mount_props( string $html ): array {
+		return json_decode( html_entity_decode( $this->mount_json( $html ) ), true );
+	}
+
+	/**
+	 * Extract the raw data-pinnit attribute of the first mount in HTML.
+	 *
+	 * @param string $html Rendered HTML.
+	 * @return string
+	 */
+	private function mount_json( string $html ): string {
+		$this->assertMatchesRegularExpression( '/data-pinnit="([^"]+)"/', $html );
+		preg_match( '/data-pinnit="([^"]+)"/', $html, $matches );
+
+		return $matches[1];
+	}
+}

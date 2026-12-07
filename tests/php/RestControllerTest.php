@@ -47,7 +47,10 @@ class RestControllerTest extends TestCase {
 		$response = $this->dispatch( 'GET', '/pinnit/v1/items' );
 
 		$this->assertSame( 200, $response->get_status() );
-		$this->assertSame( array( $second, $first ), $response->get_data()['items'] );
+		$items = $response->get_data()['items'];
+		$this->assertSame( array( $second, $first ), wp_list_pluck( $items, 'id' ), 'Newest first.' );
+		$this->assertSame( get_post( $second )->post_title, $items[0]['title'], 'Items are hydrated with titles.' );
+		$this->assertSame( get_permalink( $second ), $items[0]['url'] );
 		$this->assertSame( 2, $response->get_data()['total'] );
 		$this->assertSame( '2', $response->get_headers()['X-WP-Total'] );
 		$this->assertSame( '1', $response->get_headers()['X-WP-TotalPages'] );
