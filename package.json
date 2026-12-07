@@ -7,17 +7,30 @@
   "packageManager": "pnpm@12.21.0",
   "devDependencies": {
     "@playwright/test": "^1.65.2",
-    "@wordpress/env": "^12.3.0"
+    "@testing-library/react": "^16.3.3",
+    "@wordpress/api-fetch": "^8.3.0",
+    "@wordpress/components": "^45.1.0",
+    "@wordpress/element": "^10.3.0",
+    "@wordpress/env": "^12.3.0",
+    "@wordpress/i18n": "^7.3.0",
+    "@wordpress/scripts": "^37.3.0",
+    "jsdom": "^31.0.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "vitest": "^5.1.2"
   },
   "scripts": {
     "env:start": "wp-env start",
     "env:status": "wp-env status",
     "env:stop": "wp-env stop",
     "baseline": "node scripts/phase-0-baseline.mjs",
+    "build": "wp-scripts build",
     "lint:js": "node scripts/lint-js.mjs",
+    "lint:js:wp": "wp-scripts lint-js src tests/js",
     "lint:php": "node scripts/lint-php.mjs",
     "lint:php:standards": "docker run --rm -v \"$PWD:/app\" -w /app composer:2 composer lint",
     "test:php": "wp-env run tests-cli --env-cwd=wp-content/plugins/$(basename \"$PWD\") php vendor/bin/phpunit",
+    "test:js": "vitest run",
     "license:inventory": "node scripts/license-inventory.mjs"
   }
 }

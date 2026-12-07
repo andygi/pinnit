@@ -50,6 +50,8 @@ final class Plugin {
 		( new Schema() )->register();
 		( new Settings() )->register();
 		( new Identity() )->register();
+		( new REST_Controller() )->register();
+		( new Admin_Settings_Page() )->register();
 
 		if ( defined( 'WP_CLI' ) && WP_CLI ) {
 			\WP_CLI::add_command( 'pinnit migrate-legacy', array( $this, 'run_legacy_migration' ) );

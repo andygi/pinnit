@@ -1,0 +1,314 @@
+<?php
+/**
+ * REST API routes for wishlists and settings.
+ *
+ * @package Pinnit
+ */
+
+namespace Pinnit;
+
+use WP_Error;
+use WP_REST_Request;
+use WP_REST_Response;
+use WP_REST_Server;
+use function add_action;
+use function absint;
+use function current_user_can;
+use function register_rest_route;
+use function rest_ensure_response;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+/**
+ * Versioned REST namespace `pinnit/v1`.
+ *
+ * Authorization contract (docs/api.md):
+ * - Wishlist routes resolve the owner server-side through Identity; request
+ *   input never selects an owner. Guests must present their own cookie token.
+ * - Settings routes require the `manage_options` capability.
+ * - CSRF protection for cookie-authenticated (logged-in) requests is WordPress
+ *   core's `wp_rest` nonce requirement; this controller adds nothing that
+ *   weakens it.
+ */
+final class REST_Controller {
+
+	/**
+	 * REST namespace.
+	 */
+	public const NAMESPACE_V1 = 'pinnit/v1';
+
+	/**
+	 * Register WordPress integration.
+	 *
+	 * @return void
+	 */
+	public function register(): void {
+		add_action( 'rest_api_init', array( $this, 'register_routes' ) );
+	}
+
+	/**
+	 * Register all routes.
+	 *
+	 * @return void
+	 */
+	public function register_routes(): void {
+		register_rest_route(
+			self::NAMESPACE_V1,
+			'/items',
+			array(
+				array(
+					'methods'             => WP_REST_Server::READABLE,
+					'callback'            => array( $this, 'get_items' ),
+					'permission_callback' => array( $this, 'can_write_list' ),
+					'args'                => array(
+						'page'     => array(
+							'type'              => 'integer',
+							'default'           => 1,
+							'minimum'           => 1,
+							'sanitize_callback' => 'absint',
+						),
+						'per_page' => array(
+							'type'              => 'integer',
+							'default'           => 20,
+							'minimum'           => 1,
+							'maximum'           => Repository::MAX_PER_PAGE,
+							'sanitize_callback' => 'absint',
+						),
+					),
+				),
+				array(
+					'methods'             => WP_REST_Server::CREATABLE,
+					'callback'            => array( $this, 'add_item' ),
+					'permission_callback' => array( $this, 'can_write_list' ),
+					'args'                => array(
+						'item_id' => array(
+							'required'          => true,
+							'type'              => 'integer',
+							'minimum'           => 1,
+							'sanitize_callback' => 'absint',
+						),
+					),
+				),
+			)
+		);
+
+		register_rest_route(
+			self::NAMESPACE_V1,
+			'/items/(?P<item_id>\d+)',
+			array(
+				'methods'             => WP_REST_Server::DELETABLE,
+				'callback'            => array( $this, 'remove_item' ),
+				'permission_callback' => array( $this, 'can_write_list' ),
+				'args'                => array(
+					'item_id' => array(
+						'type'              => 'integer',
+						'minimum'           => 1,
+						'sanitize_callback' => 'absint',
+					),
+				),
+			)
+		);
+
+		register_rest_route(
+			self::NAMESPACE_V1,
+			'/settings',
+			array(
+				array(
+					'methods'             => WP_REST_Server::READABLE,
+					'callback'            => array( $this, 'get_settings' ),
+					'permission_callback' => array( $this, 'can_manage_settings' ),
+				),
+				array(
+					'methods'             => WP_REST_Server::CREATABLE,
+					'callback'            => array( $this, 'update_settings' ),
+					'permission_callback' => array( $this, 'can_manage_settings' ),
+					'args'                => $this->settings_args(),
+				),
+			)
+		);
+	}
+
+	/**
+	 * Permission callback for wishlist routes: resolve the owner server-side.
+	 *
+	 * A returning WP_Error fails the request with its status (401 for guests
+	 * without identity or when guest lists are disabled).
+	 *
+	 * @return true|WP_Error
+	 */
+	public function can_write_list() {
+		$owner = Identity::owner_for_write();
+
+		if ( is_wp_error( $owner ) ) {
+			return $owner;
+		}
+
+		return true;
+	}
+
+	/**
+	 * Permission callback for settings routes.
+	 *
+	 * @return true|WP_Error
+	 */
+	public function can_manage_settings() {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			return new WP_Error(
+				'pinnit_rest_forbidden',
+				__( 'You are not allowed to manage Pinnit settings.', 'pinnit' ),
+				array( 'status' => rest_authorization_required_code() )
+			);
+		}
+
+		return true;
+	}
+
+	/**
+	 * List the current owner's items, newest first.
+	 *
+	 * @param WP_REST_Request $request Request.
+	 * @return WP_REST_Response|WP_Error
+	 */
+	public function get_items( WP_REST_Request $request ) {
+		$owner = Identity::owner_for_write();
+		if ( is_wp_error( $owner ) ) {
+			return $owner;
+		}
+
+		$result = Repository::get_items(
+			$owner,
+			array(
+				'page'     => $request->get_param( 'page' ),
+				'per_page' => $request->get_param( 'per_page' ),
+			)
+		);
+
+		if ( is_wp_error( $result ) ) {
+			return $result;
+		}
+
+		$response = rest_ensure_response( $result );
+		$total    = (int) $result['total'];
+		$response->header( 'X-WP-Total', (string) $total );
+		$response->header( 'X-WP-TotalPages', (string) (int) ceil( $total / max( 1, (int) $result['per_page'] ) ) );
+
+		return $response;
+	}
+
+	/**
+	 * Pin an item for the current owner. Re-pinning is reported, not an error.
+	 *
+	 * @param WP_REST_Request $request Request.
+	 * @return WP_REST_Response|WP_Error
+	 */
+	public function add_item( WP_REST_Request $request ) {
+		$owner = Identity::owner_for_write();
+		if ( is_wp_error( $owner ) ) {
+			return $owner;
+		}
+
+		$result = Repository::add_item( $owner, (int) $request->get_param( 'item_id' ) );
+
+		if ( is_wp_error( $result ) ) {
+			return $result;
+		}
+
+		return rest_ensure_response( $result );
+	}
+
+	/**
+	 * Remove an item for the current owner. Removing a missing pin is
+	 * idempotent: both outcomes return 200 with a status field.
+	 *
+	 * @param WP_REST_Request $request Request.
+	 * @return WP_REST_Response|WP_Error
+	 */
+	public function remove_item( WP_REST_Request $request ) {
+		$owner = Identity::owner_for_write();
+		if ( is_wp_error( $owner ) ) {
+			return $owner;
+		}
+
+		$result = Repository::remove_item( $owner, absint( $request->get_param( 'item_id' ) ) );
+
+		if ( is_wp_error( $result ) ) {
+			return $result;
+		}
+
+		return rest_ensure_response( $result );
+	}
+
+	/**
+	 * Read all settings.
+	 *
+	 * @return WP_REST_Response|WP_Error
+	 */
+	public function get_settings() {
+		return rest_ensure_response( Settings::all() );
+	}
+
+	/**
+	 * Update settings. Omitted keys keep their current value; provided values
+	 * are validated by the route schema and sanitized by Settings::sanitize().
+	 *
+	 * @param WP_REST_Request $request Request.
+	 * @return WP_REST_Response|WP_Error
+	 */
+	public function update_settings( WP_REST_Request $request ) {
+		$input = $request->get_json_params();
+		if ( ! is_array( $input ) ) {
+			$input = $request->get_body_params();
+		}
+		if ( ! is_array( $input ) ) {
+			$input = array();
+		}
+
+		$current = Settings::all();
+		$merged  = array();
+		foreach ( array_keys( $current ) as $key ) {
+			$merged[ $key ] = array_key_exists( $key, $input ) ? $input[ $key ] : $current[ $key ];
+		}
+
+		$sanitized = Settings::sanitize( $merged );
+		$saved     = Settings::save( $merged );
+
+		// update_option() returns false when nothing changed; that is success.
+		if ( ! $saved && Settings::all() !== $sanitized ) {
+			return new WP_Error(
+				'pinnit_settings_save_failed',
+				__( 'The settings could not be saved.', 'pinnit' ),
+				array( 'status' => 500 )
+			);
+		}
+
+		return rest_ensure_response( Settings::all() );
+	}
+
+	/**
+	 * Route args schema for the settings write route.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function settings_args(): array {
+		return array(
+			'guest_lists_enabled' => array(
+				'type'    => 'boolean',
+				'default' => Settings::get( 'guest_lists_enabled' ),
+			),
+			'sharing_enabled'     => array(
+				'type'    => 'boolean',
+				'default' => Settings::get( 'sharing_enabled' ),
+			),
+			'allowed_post_types'  => array(
+				'type'  => 'array',
+				'items' => array( 'type' => 'string' ),
+			),
+			'delete_on_uninstall' => array(
+				'type'    => 'boolean',
+				'default' => Settings::get( 'delete_on_uninstall' ),
+			),
+		);
+	}
+}

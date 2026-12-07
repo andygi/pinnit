@@ -38,6 +38,15 @@ jobs:
       - name: Check JavaScript syntax
         run: pnpm lint:js
 
+      - name: Lint JavaScript sources (WordPress standards)
+        run: pnpm lint:js:wp
+
+      - name: Build production assets
+        run: pnpm build
+
+      - name: Run JavaScript tests
+        run: pnpm test:js
+
       - name: Check PHP syntax
         run: pnpm lint:php
 

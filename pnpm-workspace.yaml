@@ -1,5 +1,18 @@
+# pnpm configuration for the Pinnit repository (not a workspace).
+#
+# `allowBuilds` is the narrow install-script allowlist required by AGENTS.md.
+# Everything not listed here skips its postinstall scripts.
+#
+# - fs-ext-extra-prebuilt: used by @wordpress/env for file locking; prefers a
+#   platform prebuilt binary.
+# - @parcel/watcher: platform binaries for wp-scripts dev tooling.
+# - core-js / core-js-pure: postinstall only prints a funding notice; allowed
+#   so installs do not fail with ERR_PNPM_IGNORED_BUILDS.
 allowBuilds:
   fs-ext-extra-prebuilt: true
+  '@parcel/watcher': true
+  core-js: true
+  core-js-pure: true
 overrides:
   glob: 14.0.6
   isomorphic-git: 1.38.8
