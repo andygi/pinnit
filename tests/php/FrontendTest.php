@@ -39,6 +39,9 @@ class FrontendTest extends TestCase {
 		$this->stub_build();
 		$this->reset_render_state();
 		$this->register_list_block();
+		// CI has no built assets: register_assets() on the bootstrap init
+		// ran before stub_build() created the manifest, so re-register here.
+		( new Frontend() )->register_assets();
 		unset( $_GET[ \Pinnit\Share_View::QUERY_ARG ] );
 		$_COOKIE = array();
 	}
