@@ -38,6 +38,7 @@ final class Settings {
 			'guest_lists_enabled' => true,
 			'sharing_enabled'     => true,
 			'allowed_post_types'  => array( 'post', 'page' ),
+			'auto_insert_button'  => false,
 			'delete_on_uninstall' => false,
 		);
 	}
@@ -137,6 +138,7 @@ final class Settings {
 				$settings['allowed_post_types'] ?? $defaults['allowed_post_types'],
 				$allowed_post_types
 			),
+			'auto_insert_button'  => self::to_bool( $settings['auto_insert_button'] ?? null, $defaults['auto_insert_button'] ),
 			'delete_on_uninstall' => self::to_bool( $settings['delete_on_uninstall'] ?? null, $defaults['delete_on_uninstall'] ),
 		);
 	}

@@ -488,6 +488,10 @@ final class REST_Controller {
 				'type'  => 'array',
 				'items' => array( 'type' => 'string' ),
 			),
+			'auto_insert_button'  => array(
+				'type'    => 'boolean',
+				'default' => Settings::get( 'auto_insert_button' ),
+			),
 			'delete_on_uninstall' => array(
 				'type'    => 'boolean',
 				'default' => Settings::get( 'delete_on_uninstall' ),

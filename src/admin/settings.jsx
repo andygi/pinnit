@@ -154,6 +154,19 @@ export function PinnitSettings( {
 			</fieldset>
 
 			<ToggleControl
+				label={ __(
+					'Add the wishlist button to posts automatically',
+					'pinnit'
+				) }
+				help={ __(
+					'Append the pin/unpin button to the content of single posts. Posts only — pages are never changed. Skipped when the button is already placed with a shortcode or block.',
+					'pinnit'
+				) }
+				checked={ !! settings.auto_insert_button }
+				onChange={ ( value ) => update( 'auto_insert_button', value ) }
+			/>
+
+			<ToggleControl
 				label={ __( 'Delete all data on uninstall', 'pinnit' ) }
 				help={ __(
 					'When enabled, uninstalling Pinnit permanently removes every wishlist and all settings. Deactivation never deletes data.',

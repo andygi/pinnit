@@ -339,6 +339,118 @@ class FrontendTest extends TestCase {
 	}
 
 	/**
+	 * Render content through the_content filters inside the main loop.
+	 *
+	 * @param int $post_id Post whose content to render.
+	 * @return string Filtered content.
+	 */
+	private function render_content( int $post_id ): string {
+		$this->go_to( get_permalink( $post_id ) );
+		$this->assertTrue( have_posts() );
+		the_post();
+
+		$frontend = new Frontend();
+		$frontend->register();
+
+		return apply_filters( 'the_content', (string) get_post_field( 'post_content', $post_id ) );
+	}
+
+	/**
+	 * Without the setting, content is untouched.
+	 *
+	 * @return void
+	 */
+	public function test_auto_insert_disabled_by_default(): void {
+		$post_id = self::factory()->post->create( array( 'post_content' => 'Hello world.' ) );
+		wp_set_current_user( self::factory()->user->create() );
+
+		$html = $this->render_content( $post_id );
+
+		$this->assertStringNotContainsString( 'data-pinnit=', $html );
+		$this->assertStringContainsString( 'Hello world.', $html );
+	}
+
+	/**
+	 * With the setting on, the button mount is appended on a single post.
+	 *
+	 * @return void
+	 */
+	public function test_auto_insert_appends_button_on_single_post(): void {
+		$post_id = self::factory()->post->create( array( 'post_content' => 'Hello world.' ) );
+		wp_set_current_user( self::factory()->user->create() );
+		\Pinnit\Settings::save( array_merge( \Pinnit\Settings::all(), array( 'auto_insert_button' => true ) ) );
+
+		$html = $this->render_content( $post_id );
+
+		$this->assertStringContainsString( 'Hello world.', $html );
+		$this->assertSame( 1, substr_count( $html, 'data-pinnit=' ), 'Exactly one mount is appended.' );
+		$props = $this->mount_props( $html );
+		$this->assertSame( 'button', $props['component'] );
+		$this->assertSame( $post_id, $props['itemId'] );
+	}
+
+	/**
+	 * Pages never get the automatic button.
+	 *
+	 * @return void
+	 */
+	public function test_auto_insert_skips_pages(): void {
+		$page_id = self::factory()->post->create(
+			array(
+				'post_type'    => 'page',
+				'post_content' => 'A page.',
+			)
+		);
+		wp_set_current_user( self::factory()->user->create() );
+		\Pinnit\Settings::save( array_merge( \Pinnit\Settings::all(), array( 'auto_insert_button' => true ) ) );
+
+		$html = $this->render_content( $page_id );
+
+		$this->assertStringNotContainsString( 'data-pinnit=', $html );
+	}
+
+	/**
+	 * Posts of a non-pinnable post type do not get the automatic button:
+	 * the post type must be in allowed_post_types.
+	 *
+	 * @return void
+	 */
+	public function test_auto_insert_requires_pinnable_post_type(): void {
+		$post_id = self::factory()->post->create( array( 'post_content' => 'Hello world.' ) );
+		wp_set_current_user( self::factory()->user->create() );
+		\Pinnit\Settings::save(
+			array_merge(
+				\Pinnit\Settings::all(),
+				array(
+					'auto_insert_button' => true,
+					'allowed_post_types' => array( 'page' ),
+				)
+			)
+		);
+
+		$html = $this->render_content( $post_id );
+
+		$this->assertStringNotContainsString( 'data-pinnit=', $html );
+	}
+
+	/**
+	 * Content that already contains a Pinnit mount (shortcode or block)
+	 * does not get a second one.
+	 *
+	 * @return void
+	 */
+	public function test_auto_insert_is_duplicate_safe(): void {
+		$post_id = self::factory()->post->create( array( 'post_content' => 'Before. [pinnit_button] After.' ) );
+		wp_set_current_user( self::factory()->user->create() );
+		( new \Pinnit\Shortcodes() )->register();
+		\Pinnit\Settings::save( array_merge( \Pinnit\Settings::all(), array( 'auto_insert_button' => true ) ) );
+
+		$html = $this->render_content( $post_id );
+
+		$this->assertSame( 1, substr_count( $html, 'data-pinnit=' ), 'The shortcode mount prevents the automatic one.' );
+	}
+
+	/**
 	 * Decode the data-pinnit props JSON out of a mount string.
 	 *
 	 * @param string $html Mount HTML.

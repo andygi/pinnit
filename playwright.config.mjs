@@ -13,6 +13,8 @@ export default defineConfig( {
 	testDir: 'tests/e2e',
 	timeout: 60_000,
 	retries: 0,
+	// One worker: specs share WordPress state (settings toggles, seeded lists).
+	workers: 1,
 	reporter: [ [ 'list' ] ],
 	use: {
 		baseURL: 'http://localhost:8888',

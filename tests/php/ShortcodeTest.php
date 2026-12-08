@@ -154,6 +154,84 @@ class ShortcodeTest extends TestCase {
 	}
 
 	/**
+	 * The `pinnit_button` action echoes the same mount as the shortcode.
+	 *
+	 * @return void
+	 */
+	public function test_button_hook_echoes_mount(): void {
+		$post_id = self::factory()->post->create();
+		wp_set_current_user( self::factory()->user->create() );
+
+		ob_start();
+		do_action( 'pinnit_button', $post_id );
+		$html = ob_get_clean();
+
+		$props = $this->mount_props( $html );
+		$this->assertSame( 'button', $props['component'] );
+		$this->assertSame( $post_id, $props['itemId'] );
+
+		$shortcode = do_shortcode( '[pinnit_button item_id="' . $post_id . '"]' );
+		$this->assertSame(
+			$this->mount_props( $shortcode ),
+			$props,
+			'Hook and shortcode render identical props.'
+		);
+	}
+
+	/**
+	 * The `pinnit_button` action echoes nothing without a valid item ID.
+	 *
+	 * @return void
+	 */
+	public function test_button_hook_without_item_echoes_nothing(): void {
+		ob_start();
+		do_action( 'pinnit_button', 0 );
+		$html = ob_get_clean();
+
+		$this->assertSame( '', $html );
+	}
+
+	/**
+	 * The `pinnit_list` action echoes the list mount with attributes honored.
+	 *
+	 * @return void
+	 */
+	public function test_list_hook_echoes_mount(): void {
+		wp_set_current_user( self::factory()->user->create() );
+
+		ob_start();
+		do_action(
+			'pinnit_list',
+			array(
+				'per_page'   => 7,
+				'show_count' => true,
+			)
+		);
+		$html = ob_get_clean();
+
+		$props = $this->mount_props( $html );
+		$this->assertSame( 'list', $props['component'] );
+		$this->assertSame( 7, $props['perPage'] );
+		$this->assertTrue( $props['showCount'] );
+	}
+
+	/**
+	 * The `pinnit_list` action respects the sharing setting like the shortcode.
+	 *
+	 * @return void
+	 */
+	public function test_list_hook_respects_settings(): void {
+		wp_set_current_user( self::factory()->user->create() );
+		\Pinnit\Settings::save( array_merge( \Pinnit\Settings::all(), array( 'sharing_enabled' => false ) ) );
+
+		ob_start();
+		do_action( 'pinnit_list', array( 'share_box' => true ) );
+		$html = ob_get_clean();
+
+		$this->assertFalse( $this->mount_props( $html )['shareBox'] );
+	}
+
+	/**
 	 * Guest owners see their own list through the shortcode.
 	 *
 	 * @return void

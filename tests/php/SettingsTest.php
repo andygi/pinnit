@@ -37,7 +37,7 @@ class SettingsTest extends TestCase {
 		);
 
 		$this->assertSame(
-			array( 'guest_lists_enabled', 'sharing_enabled', 'allowed_post_types', 'delete_on_uninstall' ),
+			array( 'guest_lists_enabled', 'sharing_enabled', 'allowed_post_types', 'auto_insert_button', 'delete_on_uninstall' ),
 			array_keys( $clean )
 		);
 		$this->assertTrue( $clean['guest_lists_enabled'] );
@@ -45,6 +45,16 @@ class SettingsTest extends TestCase {
 		$this->assertNotContains( 'attachment', $clean['allowed_post_types'] );
 		$this->assertNotContains( 'unknown_type', $clean['allowed_post_types'] );
 		$this->assertTrue( $clean['delete_on_uninstall'] );
+	}
+
+	public function test_auto_insert_button_sanitizes_and_defaults_off(): void {
+		$this->assertFalse( Settings::get( 'auto_insert_button' ) );
+
+		$on = Settings::sanitize( array( 'auto_insert_button' => '1' ) );
+		$this->assertTrue( $on['auto_insert_button'] );
+
+		$junk = Settings::sanitize( array( 'auto_insert_button' => 'banana' ) );
+		$this->assertFalse( $junk['auto_insert_button'] );
 	}
 
 	public function test_sanitize_falls_back_to_defaults_on_bad_input(): void {

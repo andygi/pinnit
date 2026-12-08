@@ -11,7 +11,7 @@ Pinnit is a WordPress plugin for saving posts and pages to a personal list. It i
 
 == Description ==
 
-Pinnit is being built as a new wishlist plugin. The planned first release supports personal lists for posts and pages, optional guest lists, read-only sharing, and WooCommerce products when WooCommerce is active.
+Pinnit is a wishlist plugin for WordPress: logged-in users and (optionally) guests keep a personal list of posts, pages, and other public content. It ships a `[pinnit_button]` and a `[pinnit_list]` shortcode, a `pinnit/list` block, an optional automatic button on single posts, read-only share links, and `pinnit_button` / `pinnit_list` theme action hooks for theme integrations.
 
 == Installation ==
 

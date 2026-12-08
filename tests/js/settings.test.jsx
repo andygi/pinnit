@@ -12,6 +12,7 @@ const initialSettings = {
 	guest_lists_enabled: true,
 	sharing_enabled: true,
 	allowed_post_types: [ 'post', 'page' ],
+	auto_insert_button: false,
 	delete_on_uninstall: false,
 };
 
@@ -117,5 +118,42 @@ describe( 'PinnitSettings', () => {
 			'post',
 			'product',
 		] );
+	} );
+
+	it( 'toggles automatic button insertion and saves it', async () => {
+		const { api } = renderApp();
+		api.mockResolvedValue( {
+			...initialSettings,
+			auto_insert_button: true,
+		} );
+
+		fireEvent.click(
+			screen.getByLabelText(
+				'Add the wishlist button to posts automatically'
+			)
+		);
+		expect(
+			screen.getByLabelText(
+				'Add the wishlist button to posts automatically'
+			).checked
+		).toBe( true );
+
+		fireEvent.click(
+			screen.getByRole( 'button', { name: 'Save changes' } )
+		);
+
+		await waitFor( () =>
+			expect( api ).toHaveBeenCalledWith( {
+				path: '/pinnit/v1/settings',
+				method: 'POST',
+				data: { ...initialSettings, auto_insert_button: true },
+			} )
+		);
+		// The notice and its a11y-speak mirror both carry the text.
+		await waitFor( () =>
+			expect(
+				screen.getAllByText( 'Settings saved.' ).length
+			).toBeGreaterThan( 0 )
+		);
 	} );
 } );

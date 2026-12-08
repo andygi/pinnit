@@ -6,6 +6,9 @@
 | ------- | ---------- | ---------- | ----- |
 | Shortcode | `[pinnit_button]` | `item_id` (defaults to the current post ID inside the loop) | Pin/unpin toggle for one item. |
 | Shortcode | `[pinnit_list]` | `per_page` (default 20, capped at 100), `share_box` (`yes`/`no`), `show_count` (`yes`/`no`, default `no`) | The viewer's own wishlist. |
+| Theme hook | `pinnit_button` (action) | `item_id` (post ID to pin/unpin) | `do_action( 'pinnit_button', $item_id )` echoes the same mount as `[pinnit_button]`; echoes nothing without a valid ID. |
+| Theme hook | `pinnit_list` (action) | attribute array: `per_page`, `share_box`, `show_count` (all optional) | `do_action( 'pinnit_list', $atts )` echoes the same mount as `[pinnit_list]`. |
+| Auto insertion | `auto_insert_button` setting | — | When on, the pin button is appended to single post content (posts only, never pages; the post type must be pinnable). Skipped when the content already contains a Pinnit mount. |
 | Block | `pinnit/list` | `perPage` (1–100), `shareBox` (bool) | Dynamic block; editor preview is a server render of the same markup. |
 
 ## Mount-point architecture

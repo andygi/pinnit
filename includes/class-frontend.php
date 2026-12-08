@@ -7,12 +7,17 @@
 
 namespace Pinnit;
 
+use function absint;
 use function add_action;
 use function esc_attr;
 use function get_permalink;
 use function get_post;
 use function get_posts;
 use function get_the_title;
+use function in_the_loop;
+use function is_feed;
+use function is_main_query;
+use function is_singular;
 use function is_user_logged_in;
 use function wp_create_nonce;
 use function wp_enqueue_script;
@@ -60,6 +65,44 @@ final class Frontend {
 	 */
 	public function register(): void {
 		add_action( 'init', array( $this, 'register_assets' ) );
+		add_filter( 'the_content', array( $this, 'auto_insert_button' ), 20 );
+	}
+
+	/**
+	 * Optionally append the pin button to singular post content.
+	 *
+	 * Runs when the `auto_insert_button` setting is on. Follows the agreed
+	 * Pinnit behavior: posts get the automatic button, pages never do, and
+	 * the post type must be pinnable. No button is added when the content
+	 * already contains a Pinnit mount (shortcode or block), so nothing
+	 * renders twice.
+	 *
+	 * @param string $content Post content.
+	 * @return string Content, with the button mount appended when applicable.
+	 */
+	public function auto_insert_button( string $content ): string {
+		if ( ! Settings::get( 'auto_insert_button' ) ) {
+			return $content;
+		}
+
+		if ( ! is_singular( 'post' ) || ! is_main_query() || ! in_the_loop() || is_feed() ) {
+			return $content;
+		}
+
+		if ( ! in_array( 'post', (array) Settings::get( 'allowed_post_types' ), true ) ) {
+			return $content;
+		}
+
+		$item_id = absint( get_the_ID() );
+		if ( 0 === $item_id ) {
+			return $content;
+		}
+
+		if ( false !== stripos( $content, 'data-pinnit=' ) ) {
+			return $content;
+		}
+
+		return $content . "\n" . self::render_button( $item_id );
 	}
 
 	/**

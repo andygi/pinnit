@@ -49,7 +49,7 @@ export default async function globalSetup() {
 	const pageId = wp(
 		`post create --post_type=page --post_name=${ PAGE_SLUG } ` +
 			'--post_title="Pinnit E2E" --post_status=publish ' +
-			'--post_content="[pinnit_button][pinnit_list share_box=\\"yes\\"]" --porcelain'
+			'--post_content="[pinnit_button][pinnit_list share_box=\\"yes\\" show_count=\\"yes\\"]" --porcelain'
 	);
 	if ( ! /^\d+$/.test( pageId ) ) {
 		throw new Error( `Could not create the test page: ${ pageId }` );
@@ -62,6 +62,13 @@ export default async function globalSetup() {
 		global $wpdb;
 		$wpdb->query( 'TRUNCATE TABLE ' . Pinnit\\Schema::items_table() );
 		$wpdb->query( 'TRUNCATE TABLE ' . Pinnit\\Schema::shares_table() );
+		Pinnit\\Settings::save( array(
+			'guest_lists_enabled' => true,
+			'sharing_enabled'     => true,
+			'allowed_post_types'  => array( 'post', 'page' ),
+			'auto_insert_button'  => false,
+			'delete_on_uninstall' => false,
+		) );
 		$existing = get_posts( array( 's' => 'Pinnit E2E Item', 'fields' => 'ids', 'posts_per_page' => -1, 'post_status' => 'any' ) );
 		foreach ( $existing as $old ) { wp_delete_post( $old, true ); }
 		$admin = get_user_by( 'login', 'admin' );
