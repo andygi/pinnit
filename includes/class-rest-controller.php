@@ -495,6 +495,18 @@ final class REST_Controller {
 			'button_css_classes'  => array(
 				'type' => 'string',
 			),
+			'button_icon'         => array(
+				'type' => 'string',
+				'enum' => array( 'heart', 'pin' ),
+			),
+			'button_labels'       => array(
+				'type'                 => 'object',
+				'additionalProperties' => false,
+				'properties'           => array_fill_keys(
+					array_keys( Settings::button_label_defaults() ),
+					array( 'type' => 'string' )
+				),
+			),
 			'delete_on_uninstall' => array(
 				'type'    => 'boolean',
 				'default' => Settings::get( 'delete_on_uninstall' ),

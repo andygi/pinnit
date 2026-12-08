@@ -29,6 +29,29 @@ final class Settings {
 	private static $cache = null;
 
 	/**
+	 * Default button label keys. Empty means "use Pinnit's translated
+	 * strings" so existing translations and string-translation plugins keep
+	 * working.
+	 *
+	 * @return array<string, string>
+	 */
+	public static function button_label_defaults(): array {
+		return array(
+			'add'             => '',
+			'remove'          => '',
+			'login'           => '',
+			'retry'           => '',
+			'remove_item'     => '',
+			'clear_list'      => '',
+			'previous'        => '',
+			'next'            => '',
+			'copy_link'       => '',
+			'disable_sharing' => '',
+			'create_share'    => '',
+		);
+	}
+
+	/**
 	 * Default settings.
 	 *
 	 * @return array<string, mixed>
@@ -40,6 +63,8 @@ final class Settings {
 			'allowed_post_types'  => array( 'post', 'page' ),
 			'auto_insert_button'  => false,
 			'button_css_classes'  => '',
+			'button_icon'         => 'heart',
+			'button_labels'       => self::button_label_defaults(),
 			'delete_on_uninstall' => false,
 		);
 	}
@@ -141,8 +166,46 @@ final class Settings {
 			),
 			'auto_insert_button'  => self::to_bool( $settings['auto_insert_button'] ?? null, $defaults['auto_insert_button'] ),
 			'button_css_classes'  => self::sanitize_class_list( $settings['button_css_classes'] ?? $defaults['button_css_classes'] ),
+			'button_icon'         => self::sanitize_icon( $settings['button_icon'] ?? $defaults['button_icon'] ),
+			'button_labels'       => self::sanitize_labels( $settings['button_labels'] ?? $defaults['button_labels'] ),
 			'delete_on_uninstall' => self::to_bool( $settings['delete_on_uninstall'] ?? null, $defaults['delete_on_uninstall'] ),
 		);
+	}
+
+	/**
+	 * Keep only the known icon choices.
+	 *
+	 * @param mixed $value Raw value.
+	 * @return string `heart` or `pin`.
+	 */
+	private static function sanitize_icon( $value ): string {
+		return 'pin' === $value ? 'pin' : 'heart';
+	}
+
+	/**
+	 * Whitelist and sanitize custom button labels.
+	 *
+	 * Values are plain text: `sanitize_text_field` strips tags and control
+	 * characters. Unknown keys are dropped; missing keys fall back to the
+	 * empty-string default ("use Pinnit's translated strings").
+	 *
+	 * @param mixed $labels Raw labels.
+	 * @return array<string, string>
+	 */
+	private static function sanitize_labels( $labels ): array {
+		$defaults = self::button_label_defaults();
+
+		if ( ! is_array( $labels ) ) {
+			return $defaults;
+		}
+
+		$clean = array();
+		foreach ( $defaults as $key => $empty ) {
+			$raw           = isset( $labels[ $key ] ) && is_string( $labels[ $key ] ) ? $labels[ $key ] : '';
+			$clean[ $key ] = sanitize_text_field( $raw );
+		}
+
+		return $clean;
 	}
 
 	/**

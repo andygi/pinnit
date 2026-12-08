@@ -17,7 +17,8 @@ Pinnit lets your visitors save and revisit the content they care about:
 * Optional automatic button insertion on single posts, with duplicate protection.
 * Guest wishlists: visitors without an account keep a private list in their own browser (30-day cookie), or log-in-only mode for members.
 * Read-only share links that owners can create and revoke at any time.
-* A pin button that matches modern themes out of the box (`wp-element-button`) plus a setting to add your theme's own button CSS classes.
+* A pin button that matches modern themes out of the box (`wp-element-button`) plus a setting to add your theme's own button CSS classes to every Pinnit button.
+* A choice of button icon (heart or pin) and custom button labels for every Pinnit button, with your site's translations used wherever a label is left empty.
 * Configurable pinnable content types, including WooCommerce products when active.
 * `pinnit_button` / `pinnit_list` theme action hooks for theme integrations.
 * Works without JavaScript: server-rendered button and list fallbacks.
@@ -54,6 +55,10 @@ Deactivating keeps all data. Uninstalling keeps it too, unless "Delete all data 
 == Privacy ==
 
 Wishlists are stored in your own WordPress database; nothing is sent to external services. Logged-in users' lists can be exported or erased with the standard WordPress personal-data tools. Guest lists are anonymous, browser-bound, expire after 30 days, and can be erased by the visitor with the "Clear list" control.
+
+== Credits ==
+
+The optional pin (thumbtack) button icon is from Font Awesome Free 7.3.1 (https://fontawesome.com), (c) Fonticons, Inc., licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/).
 
 == Changelog ==
 

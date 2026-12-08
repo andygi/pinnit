@@ -275,3 +275,78 @@ describe( 'PinnitList count and clearing', () => {
 		);
 	} );
 } );
+
+describe( 'PinnitList shared button classes and labels', () => {
+	it( 'applies the shared classes to every list button and keeps its own', () => {
+		render(
+			<PinnitList
+				initialItems={ items }
+				total={ 2 }
+				perPage={ 20 }
+				buttonClasses="theme-cta"
+				api={ vi.fn() }
+			/>
+		);
+
+		const remove = screen.getByLabelText(
+			'Remove First from your wishlist'
+		);
+		expect( remove.className ).toContain( 'pinnit-list__remove' );
+		expect( remove.className ).toContain( 'theme-cta' );
+
+		const clear = screen.getByRole( 'button', { name: 'Clear list' } );
+		expect( clear.className ).toContain( 'pinnit-list__clear' );
+		expect( clear.className ).toContain( 'theme-cta' );
+	} );
+
+	it( 'uses custom labels on list buttons and keeps defaults when empty', () => {
+		render(
+			<PinnitList
+				initialItems={ items }
+				total={ 2 }
+				perPage={ 20 }
+				labels={ {
+					clear_list: 'Empty my list',
+					remove_item: 'Take off',
+				} }
+				api={ vi.fn() }
+			/>
+		);
+
+		expect(
+			screen.getByRole( 'button', { name: 'Empty my list' } )
+		).toBeTruthy();
+		expect(
+			screen.getByLabelText( 'Remove First from your wishlist' )
+		).toBeTruthy();
+
+		const { unmount } = render(
+			<PinnitList
+				initialItems={ items }
+				total={ 2 }
+				perPage={ 20 }
+				labels={ { clear_list: '' } }
+				api={ vi.fn() }
+			/>
+		);
+		expect(
+			screen.getAllByRole( 'button', { name: 'Clear list' } ).length
+		).toBeGreaterThan( 0 );
+		unmount();
+	} );
+
+	it( 'uses custom pagination labels', () => {
+		render(
+			<PinnitList
+				initialItems={ items }
+				total={ 25 }
+				perPage={ 20 }
+				labels={ { previous: 'Back', next: 'Forward' } }
+				api={ vi.fn() }
+			/>
+		);
+
+		expect( screen.getByText( 'Back' ) ).toBeTruthy();
+		expect( screen.getByText( 'Forward' ) ).toBeTruthy();
+	} );
+} );

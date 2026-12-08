@@ -178,6 +178,95 @@ class FrontendTest extends TestCase {
 	}
 
 	/**
+	 * The configured button icon renders in the fallback and reaches the props.
+	 *
+	 * @return void
+	 */
+	public function test_button_icon_renders_in_fallback_and_props(): void {
+		$post_id = self::factory()->post->create();
+		wp_set_current_user( self::factory()->user->create() );
+
+		$heart = Frontend::render_button( $post_id );
+		$this->assertStringContainsString( 'viewBox="0 0 24 24"', $heart, 'The default heart icon renders in the fallback.' );
+		$this->assertSame( 'heart', $this->mount_props( $heart )['icon'] );
+
+		Settings::save( array( 'button_icon' => 'pin' ) );
+		$pin = Frontend::render_button( $post_id );
+		$this->assertStringContainsString( 'viewBox="0 0 640 640"', $pin, 'The pin icon renders in the fallback.' );
+		$this->assertSame( 'pin', $this->mount_props( $pin )['icon'] );
+	}
+
+	/**
+	 * Custom button labels render in the fallback and reach the mount props;
+	 * unset labels keep the translated default.
+	 *
+	 * @return void
+	 */
+	public function test_custom_button_labels_reach_fallback_and_props(): void {
+		Settings::save(
+			array(
+				'button_labels' => array(
+					'add'    => 'Save it for later',
+					'remove' => 'Drop it',
+					'login'  => 'Sign in first',
+				),
+			)
+		);
+
+		$post_id = self::factory()->post->create();
+
+		$owner = Owner::from_user( self::factory()->user->create() );
+		wp_set_current_user( $owner->user_id() );
+		$unpinned = Frontend::render_button( $post_id );
+		$this->assertStringContainsString( 'Save it for later', $unpinned );
+		$this->assertSame( 'Save it for later', $this->mount_props( $unpinned )['labels']['add'] );
+
+		Repository::add_item( $owner, $post_id );
+		$pinned = Frontend::render_button( $post_id );
+		$this->assertStringContainsString( 'Drop it', $pinned );
+		$this->assertSame( 'Drop it', $this->mount_props( $pinned )['labels']['remove'] );
+		$this->assertStringNotContainsString( 'Add to wishlist', $pinned );
+
+		Settings::save(
+			array(
+				'guest_lists_enabled' => false,
+				'button_labels'       => array(
+					'add'    => 'Save it for later',
+					'remove' => 'Drop it',
+					'login'  => 'Sign in first',
+				),
+			)
+		);
+		wp_set_current_user( 0 );
+		$login = Frontend::render_button( $post_id );
+		$this->assertStringContainsString( 'Sign in first', $login, 'The login-required fallback uses the custom label.' );
+		$this->assertStringNotContainsString( 'Log in to use wishlists.', $login );
+	}
+
+	/**
+	 * The list mount carries the shared button classes and custom labels so
+	 * every Pinnit button can match the site's theme and language.
+	 *
+	 * @return void
+	 */
+	public function test_list_mount_carries_button_classes_and_labels(): void {
+		Settings::save(
+			array(
+				'button_css_classes' => 'theme-cta',
+				'button_labels'      => array( 'clear_list' => 'Empty my list' ),
+			)
+		);
+
+		$owner = Owner::from_user( self::factory()->user->create() );
+		wp_set_current_user( $owner->user_id() );
+
+		$props = $this->mount_props( Frontend::render_list() );
+
+		$this->assertSame( 'theme-cta', $props['buttonClasses'] );
+		$this->assertSame( 'Empty my list', $props['labels']['clear_list'] );
+	}
+
+	/**
 	 * A guest without a cookie sees the not-pinned state.
 	 *
 	 * @return void

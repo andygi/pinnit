@@ -13,6 +13,7 @@ import {
 	CheckboxControl,
 	Notice,
 	PanelBody,
+	SelectControl,
 	Spinner,
 	TextControl,
 	ToggleControl,
@@ -78,6 +79,17 @@ export function PinnitSettings( {
 				: existing.filter( ( value ) => value !== name );
 			return { ...current, allowed_post_types: next };
 		} );
+		setStatus( 'idle' );
+	}, [] );
+
+	const updateLabel = useCallback( ( key, value ) => {
+		setSettings( ( current ) => ( {
+			...current,
+			button_labels: {
+				...( current.button_labels || {} ),
+				[ key ]: value,
+			},
+		} ) );
 		setStatus( 'idle' );
 	}, [] );
 
@@ -227,10 +239,110 @@ export function PinnitSettings( {
 				title={ __( 'Button appearance', 'pinnit' ) }
 				initialOpen
 			>
+				<SelectControl
+					label={ __( 'Button icon', 'pinnit' ) }
+					help={ __(
+						'Icon shown on the pin/unpin button. The heart is filled when an item is pinned; the pin works the same way.',
+						'pinnit'
+					) }
+					value={ settings.button_icon || 'heart' }
+					options={ [
+						{
+							value: 'heart',
+							label: __( 'Heart', 'pinnit' ),
+						},
+						{
+							value: 'pin',
+							label: __( 'Pin (thumbtack)', 'pinnit' ),
+						},
+					] }
+					onChange={ ( value ) => update( 'button_icon', value ) }
+				/>
+
+				<p className="description">
+					{ __(
+						'Custom button labels. Leave a field empty to use Pinnit’s standard wording in the site’s current language — translations and string-translation plugins keep working.',
+						'pinnit'
+					) }
+				</p>
+				<TextControl
+					label={ __( '“Add to wishlist” label', 'pinnit' ) }
+					placeholder={ __( 'Add to wishlist', 'pinnit' ) }
+					value={ settings.button_labels?.add || '' }
+					onChange={ ( value ) => updateLabel( 'add', value ) }
+				/>
+				<TextControl
+					label={ __( '“Remove from wishlist” label', 'pinnit' ) }
+					placeholder={ __( 'Remove from wishlist', 'pinnit' ) }
+					value={ settings.button_labels?.remove || '' }
+					onChange={ ( value ) => updateLabel( 'remove', value ) }
+				/>
+				<TextControl
+					label={ __( '“Log in to use wishlists” label', 'pinnit' ) }
+					placeholder={ __( 'Log in to use wishlists.', 'pinnit' ) }
+					value={ settings.button_labels?.login || '' }
+					onChange={ ( value ) => updateLabel( 'login', value ) }
+				/>
+				<h4>{ __( 'List buttons', 'pinnit' ) }</h4>
+				<TextControl
+					label={ __( '“Retry” label', 'pinnit' ) }
+					placeholder={ __( 'Retry', 'pinnit' ) }
+					value={ settings.button_labels?.retry || '' }
+					onChange={ ( value ) => updateLabel( 'retry', value ) }
+				/>
+				<TextControl
+					label={ __( '“Remove” (list item) label', 'pinnit' ) }
+					placeholder={ __( 'Remove', 'pinnit' ) }
+					value={ settings.button_labels?.remove_item || '' }
+					onChange={ ( value ) =>
+						updateLabel( 'remove_item', value )
+					}
+				/>
+				<TextControl
+					label={ __( '“Clear list” label', 'pinnit' ) }
+					placeholder={ __( 'Clear list', 'pinnit' ) }
+					value={ settings.button_labels?.clear_list || '' }
+					onChange={ ( value ) => updateLabel( 'clear_list', value ) }
+				/>
+				<TextControl
+					label={ __( '“Previous” label', 'pinnit' ) }
+					placeholder={ __( 'Previous', 'pinnit' ) }
+					value={ settings.button_labels?.previous || '' }
+					onChange={ ( value ) => updateLabel( 'previous', value ) }
+				/>
+				<TextControl
+					label={ __( '“Next” label', 'pinnit' ) }
+					placeholder={ __( 'Next', 'pinnit' ) }
+					value={ settings.button_labels?.next || '' }
+					onChange={ ( value ) => updateLabel( 'next', value ) }
+				/>
+				<TextControl
+					label={ __( '“Copy link” label', 'pinnit' ) }
+					placeholder={ __( 'Copy link', 'pinnit' ) }
+					value={ settings.button_labels?.copy_link || '' }
+					onChange={ ( value ) => updateLabel( 'copy_link', value ) }
+				/>
+				<TextControl
+					label={ __( '“Disable sharing” label', 'pinnit' ) }
+					placeholder={ __( 'Disable sharing', 'pinnit' ) }
+					value={ settings.button_labels?.disable_sharing || '' }
+					onChange={ ( value ) =>
+						updateLabel( 'disable_sharing', value )
+					}
+				/>
+				<TextControl
+					label={ __( '“Create share link” label', 'pinnit' ) }
+					placeholder={ __( 'Create share link', 'pinnit' ) }
+					value={ settings.button_labels?.create_share || '' }
+					onChange={ ( value ) =>
+						updateLabel( 'create_share', value )
+					}
+				/>
+
 				<TextControl
 					label={ __( 'Button CSS classes (optional)', 'pinnit' ) }
 					help={ __(
-						'Extra CSS class names (space-separated) applied to every wishlist button, so it can match your theme’s button styles — for example a class your theme or a page builder defines. Pinnit’s own classes and the shared WordPress `wp-element-button` class are always kept. Anything that is not a valid class name is removed on save.',
+						'Extra CSS class names (space-separated) applied to every button Pinnit renders — the pin/unpin button and all wishlist list buttons — so they can match your theme’s button styles. Pinnit’s own classes and the shared WordPress `wp-element-button` class on the pin button are always kept. Anything that is not a valid class name is removed on save.',
 						'pinnit'
 					) }
 					value={ settings.button_css_classes || '' }

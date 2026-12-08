@@ -203,3 +203,78 @@ describe( 'PinnitButton theme classes', () => {
 		);
 	} );
 } );
+
+describe( 'PinnitButton icon and labels', () => {
+	it( 'renders the heart icon by default', () => {
+		const { container } = render(
+			<PinnitButton itemId={ 12 } initialState="none" api={ vi.fn() } />
+		);
+
+		expect(
+			container.querySelector( 'svg' ).getAttribute( 'viewBox' )
+		).toBe( '0 0 24 24' );
+	} );
+
+	it( 'renders the pin icon when configured', () => {
+		const { container } = render(
+			<PinnitButton
+				itemId={ 12 }
+				initialState="none"
+				icon="pin"
+				api={ vi.fn() }
+			/>
+		);
+
+		expect(
+			container.querySelector( 'svg' ).getAttribute( 'viewBox' )
+		).toBe( '0 0 640 640' );
+	} );
+
+	it( 'uses custom labels and falls back to translations when empty', () => {
+		const { unmount } = render(
+			<PinnitButton
+				itemId={ 12 }
+				initialState="none"
+				labels={ { add: 'Save it', remove: 'Drop it' } }
+				api={ vi.fn() }
+			/>
+		);
+		expect( screen.getByText( 'Save it' ) ).toBeTruthy();
+		unmount();
+
+		render(
+			<PinnitButton
+				itemId={ 12 }
+				initialState="pinned"
+				labels={ { add: 'Save it', remove: 'Drop it' } }
+				api={ vi.fn() }
+			/>
+		);
+		expect( screen.getByText( 'Drop it' ) ).toBeTruthy();
+		unmount();
+
+		render(
+			<PinnitButton
+				itemId={ 12 }
+				initialState="none"
+				labels={ { add: '' } }
+				api={ vi.fn() }
+			/>
+		);
+		expect( screen.getByText( 'Add to wishlist' ) ).toBeTruthy();
+	} );
+
+	it( 'uses the custom login label in the login-required state', () => {
+		render(
+			<PinnitButton
+				itemId={ 12 }
+				initialState="none"
+				loginRequired={ true }
+				labels={ { login: 'Sign in first' } }
+				api={ vi.fn() }
+			/>
+		);
+
+		expect( screen.getByText( 'Sign in first' ) ).toBeTruthy();
+	} );
+} );

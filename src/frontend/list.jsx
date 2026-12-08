@@ -33,6 +33,8 @@ function errorMessage( error, fallback ) {
  * @param {string}                                props.shareId        Share ID (shared view).
  * @param {boolean}                               props.invalidShare   The share link is not valid.
  * @param {boolean}                               props.loginRequired  Viewer has no wishlist identity.
+ * @param {string}                                props.buttonClasses  Extra CSS classes for every button Pinnit renders.
+ * @param {Object}                                props.labels         Custom button labels; empty values fall back to translations.
  * @param {string}                                props.restNamespace  REST namespace.
  * @param {( config: Object ) => Promise<Object>} props.api            Fetch function (overridable for tests).
  * @return {import('react').ReactElement} The list.
@@ -48,9 +50,32 @@ export function PinnitList( {
 	shareId = null,
 	invalidShare = false,
 	loginRequired = false,
+	buttonClasses = '',
+	labels = {},
 	restNamespace = 'pinnit/v1',
 	api = apiFetch,
 } ) {
+	const extraClasses =
+		typeof buttonClasses === 'string' ? buttonClasses.trim() : '';
+
+	/**
+	 * Custom button label, or the given translated default when empty.
+	 *
+	 * @param {string} key      Label key.
+	 * @param {string} _default Translated default.
+	 * @return {string} Label text.
+	 */
+	function label( key, _default ) {
+		const custom =
+			labels && typeof labels[ key ] === 'string'
+				? labels[ key ].trim()
+				: '';
+		return custom || _default;
+	}
+
+	const buttonClass = ( structural ) =>
+		`${ structural } ${ extraClasses }`.trim();
+
 	const [ items, setItems ] = useState( initialItems );
 	const [ total, setTotal ] = useState( initialTotal );
 	const [ page, setPage ] = useState( 1 );
@@ -227,10 +252,10 @@ export function PinnitList( {
 					{ error }{ ' ' }
 					<button
 						type="button"
-						className="pinnit-list__retry"
+						className={ buttonClass( 'pinnit-list__retry' ) }
 						onClick={ () => loadPage( page ) }
 					>
-						{ __( 'Retry', 'pinnit' ) }
+						{ label( 'retry', __( 'Retry', 'pinnit' ) ) }
 					</button>
 				</p>
 			) }
@@ -262,7 +287,9 @@ export function PinnitList( {
 							{ ! shared && (
 								<button
 									type="button"
-									className="pinnit-list__remove"
+									className={ buttonClass(
+										'pinnit-list__remove'
+									) }
 									aria-label={ sprintf(
 										/* translators: %s: item title. */
 										__(
@@ -273,7 +300,10 @@ export function PinnitList( {
 									) }
 									onClick={ () => removeItem( item.id ) }
 								>
-									{ __( 'Remove', 'pinnit' ) }
+									{ label(
+										'remove_item',
+										__( 'Remove', 'pinnit' )
+									) }
 								</button>
 							) }
 						</li>
@@ -284,10 +314,10 @@ export function PinnitList( {
 			{ ! shared && total > 0 && (
 				<button
 					type="button"
-					className="pinnit-list__clear"
+					className={ buttonClass( 'pinnit-list__clear' ) }
 					onClick={ clearList }
 				>
-					{ __( 'Clear list', 'pinnit' ) }
+					{ label( 'clear_list', __( 'Clear list', 'pinnit' ) ) }
 				</button>
 			) }
 
@@ -304,11 +334,11 @@ export function PinnitList( {
 				>
 					<button
 						type="button"
-						className="pinnit-list__page-prev"
+						className={ buttonClass( 'pinnit-list__page-prev' ) }
 						disabled={ 1 === page || loading }
 						onClick={ () => loadPage( page - 1 ) }
 					>
-						{ __( 'Previous', 'pinnit' ) }
+						{ label( 'previous', __( 'Previous', 'pinnit' ) ) }
 					</button>
 					<span
 						className="pinnit-list__page-status"
@@ -323,11 +353,11 @@ export function PinnitList( {
 					</span>
 					<button
 						type="button"
-						className="pinnit-list__page-next"
+						className={ buttonClass( 'pinnit-list__page-next' ) }
 						disabled={ pages === page || loading }
 						onClick={ () => loadPage( page + 1 ) }
 					>
-						{ __( 'Next', 'pinnit' ) }
+						{ label( 'next', __( 'Next', 'pinnit' ) ) }
 					</button>
 				</nav>
 			) }
@@ -351,7 +381,9 @@ export function PinnitList( {
 							/>
 							<button
 								type="button"
-								className="pinnit-share__copy"
+								className={ buttonClass(
+									'pinnit-share__copy'
+								) }
 								onClick={ () => {
 									const input =
 										document.getElementById(
@@ -363,25 +395,36 @@ export function PinnitList( {
 									}
 								} }
 							>
-								{ __( 'Copy link', 'pinnit' ) }
+								{ label(
+									'copy_link',
+									__( 'Copy link', 'pinnit' )
+								) }
 							</button>
 							<button
 								type="button"
-								className="pinnit-share__revoke"
+								className={ buttonClass(
+									'pinnit-share__revoke'
+								) }
 								disabled={ shareBusy }
 								onClick={ revokeShare }
 							>
-								{ __( 'Disable sharing', 'pinnit' ) }
+								{ label(
+									'disable_sharing',
+									__( 'Disable sharing', 'pinnit' )
+								) }
 							</button>
 						</>
 					) : (
 						<button
 							type="button"
-							className="pinnit-share__create"
+							className={ buttonClass( 'pinnit-share__create' ) }
 							disabled={ shareBusy }
 							onClick={ createShare }
 						>
-							{ __( 'Create share link', 'pinnit' ) }
+							{ label(
+								'create_share',
+								__( 'Create share link', 'pinnit' )
+							) }
 						</button>
 					) }
 				</div>

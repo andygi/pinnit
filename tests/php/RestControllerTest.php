@@ -372,6 +372,55 @@ class RestControllerTest extends TestCase {
 	}
 
 	/**
+	 * The button icon and label settings round-trip through the settings
+	 * route; schema-invalid input is rejected.
+	 *
+	 * @return void
+	 */
+	public function test_settings_roundtrip_button_icon_and_labels(): void {
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
+
+		$saved = $this->dispatch(
+			'POST',
+			'/pinnit/v1/settings',
+			array(),
+			wp_json_encode(
+				array(
+					'button_icon'   => 'pin',
+					'button_labels' => array(
+						'add'        => 'Save it',
+						'clear_list' => 'Empty my list',
+					),
+				)
+			)
+		);
+		$this->assertSame( 200, $saved->get_status() );
+		$this->assertSame( 'pin', $saved->get_data()['button_icon'] );
+		$this->assertSame( 'Save it', $saved->get_data()['button_labels']['add'] );
+		$this->assertSame( '', $saved->get_data()['button_labels']['remove'], 'Untouched labels stay empty (translated default).' );
+
+		$reread = $this->dispatch( 'GET', '/pinnit/v1/settings' );
+		$this->assertSame( 'pin', $reread->get_data()['button_icon'] );
+		$this->assertSame( 'Save it', $reread->get_data()['button_labels']['add'] );
+
+		$bad_icon = $this->dispatch(
+			'POST',
+			'/pinnit/v1/settings',
+			array(),
+			wp_json_encode( array( 'button_icon' => 'star' ) )
+		);
+		$this->assertSame( 400, $bad_icon->get_status(), 'Only heart/pin are valid icon choices.' );
+
+		$bad_labels = $this->dispatch(
+			'POST',
+			'/pinnit/v1/settings',
+			array(),
+			wp_json_encode( array( 'button_labels' => array( 'unknown_key' => 'x' ) ) )
+		);
+		$this->assertSame( 400, $bad_labels->get_status(), 'Label objects accept only known keys.' );
+	}
+
+	/**
 	 * CSRF: core's cookie authentication rejects bad wp_rest nonces before
 	 * routes run. Missing nonces downgrade to anonymous; invalid ones error.
 	 *

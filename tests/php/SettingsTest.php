@@ -37,7 +37,7 @@ class SettingsTest extends TestCase {
 		);
 
 		$this->assertSame(
-			array( 'guest_lists_enabled', 'sharing_enabled', 'allowed_post_types', 'auto_insert_button', 'button_css_classes', 'delete_on_uninstall' ),
+			array( 'guest_lists_enabled', 'sharing_enabled', 'allowed_post_types', 'auto_insert_button', 'button_css_classes', 'button_icon', 'button_labels', 'delete_on_uninstall' ),
 			array_keys( $clean )
 		);
 		$this->assertTrue( $clean['guest_lists_enabled'] );
@@ -93,6 +93,56 @@ class SettingsTest extends TestCase {
 	public function test_button_css_classes_non_string_falls_back_to_empty(): void {
 		$clean = Settings::sanitize( array( 'button_css_classes' => array( 'not', 'a', 'string' ) ) );
 		$this->assertSame( '', $clean['button_css_classes'] );
+	}
+
+	public function test_button_icon_defaults_to_heart_and_is_whitelisted(): void {
+		$this->assertSame( 'heart', Settings::get( 'button_icon' ) );
+
+		$pin = Settings::sanitize( array( 'button_icon' => 'pin' ) );
+		$this->assertSame( 'pin', $pin['button_icon'] );
+
+		$junk = Settings::sanitize( array( 'button_icon' => 'star' ) );
+		$this->assertSame( 'heart', $junk['button_icon'], 'Unknown icon choices fall back to the heart.' );
+
+		$non_string = Settings::sanitize( array( 'button_icon' => array( 'pin' ) ) );
+		$this->assertSame( 'heart', $non_string['button_icon'] );
+	}
+
+	public function test_button_labels_default_to_empty_translated_map(): void {
+		$this->assertSame(
+			array( 'add', 'remove', 'login', 'retry', 'remove_item', 'clear_list', 'previous', 'next', 'copy_link', 'disable_sharing', 'create_share' ),
+			array_keys( Settings::button_label_defaults() )
+		);
+		$this->assertSame(
+			array_fill_keys( array_keys( Settings::button_label_defaults() ), '' ),
+			Settings::get( 'button_labels' ),
+			'Empty defaults mean "use Pinnit\'s translated strings".'
+		);
+	}
+
+	public function test_button_labels_keep_known_keys_and_strip_markup(): void {
+		$clean = Settings::sanitize(
+			array(
+				'button_labels' => array(
+					'add'      => 'Save it <b>now</b>',
+					'remove'   => 42,
+					'evil_key' => 'payload',
+				),
+			)
+		);
+
+		$this->assertSame( 'Save it now', $clean['button_labels']['add'], 'Markup is stripped to plain text.' );
+		$this->assertSame( '', $clean['button_labels']['remove'], 'Non-string values fall back to empty (translated default).' );
+		$this->assertSame(
+			array_keys( Settings::button_label_defaults() ),
+			array_keys( $clean['button_labels'] ),
+			'Only known label keys are kept, and every known key is present.'
+		);
+	}
+
+	public function test_button_labels_non_array_falls_back_to_defaults(): void {
+		$clean = Settings::sanitize( array( 'button_labels' => 'not-a-map' ) );
+		$this->assertSame( Settings::button_label_defaults(), $clean['button_labels'] );
 	}
 
 	public function test_save_and_roundtrip(): void {

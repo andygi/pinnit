@@ -201,3 +201,51 @@ describe( 'PinnitSettings', () => {
 		);
 	} );
 } );
+
+describe( 'PinnitSettings button appearance', () => {
+	it( 'saves the icon choice and custom labels over REST', async () => {
+		const { api } = renderApp();
+		api.mockResolvedValue( initialSettings );
+
+		fireEvent.change( screen.getByLabelText( 'Button icon' ), {
+			target: { value: 'pin' },
+		} );
+		fireEvent.change( screen.getByLabelText( '“Add to wishlist” label' ), {
+			target: { value: 'Save it' },
+		} );
+		fireEvent.change( screen.getByLabelText( '“Clear list” label' ), {
+			target: { value: 'Empty my list' },
+		} );
+		fireEvent.click(
+			screen.getByRole( 'button', { name: 'Save changes' } )
+		);
+
+		await waitFor( () => expect( api ).toHaveBeenCalled() );
+		const data = api.mock.calls[ 0 ][ 0 ].data;
+		expect( data.button_icon ).toBe( 'pin' );
+		expect( data.button_labels.add ).toBe( 'Save it' );
+		expect( data.button_labels.clear_list ).toBe( 'Empty my list' );
+		expect( data.button_labels.remove ).toBeUndefined();
+	} );
+
+	it( 'shows translated defaults as label placeholders', () => {
+		renderApp();
+		expect(
+			screen
+				.getByLabelText( '“Add to wishlist” label' )
+				.getAttribute( 'placeholder' )
+		).toBe( 'Add to wishlist' );
+		expect(
+			screen
+				.getByLabelText( '“Create share link” label' )
+				.getAttribute( 'placeholder' )
+		).toBe( 'Create share link' );
+	} );
+
+	it( 'preselects the saved icon', () => {
+		renderApp( {
+			initialSettings: { ...initialSettings, button_icon: 'pin' },
+		} );
+		expect( screen.getByLabelText( 'Button icon' ).value ).toBe( 'pin' );
+	} );
+} );

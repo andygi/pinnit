@@ -89,7 +89,12 @@ If your theme doesn't style the button the way you want — or you use a classic
 
 1. Find your theme's button class (for example, ask your theme developer, or look for a class like `button`, `btn`, or `elementor-button` in your theme's documentation).
 2. Enter it in **Button CSS classes**, separated by spaces if there is more than one: `btn btn-primary`.
-3. Click **Save changes**. Every wishlist button on your site now also carries that class, so your theme's button styles apply.
+3. Click **Save changes**. Every wishlist button on your site now also carries that class — the pin/unpin button and all buttons inside the wishlist list — so your theme's button styles apply.
+
+You can also change what the buttons look like and say:
+
+- **Button icon**: choose the heart (default) or the pin. The icon fills in when an item is pinned.
+- **Button labels**: replace the wording of any button — "Add to wishlist", "Remove", "Clear list", and the others. Leave a field empty to keep Pinnit's standard wording in your site's language; translations keep working. This is also how you translate or reword the buttons for a specific audience.
 
 For finer control, a developer can target the classes Pinnit always keeps: `pinnit-button` (plus `is-pinned` when an item is pinned). Invalid input is removed automatically on save; Pinnit's own classes can never be removed by accident.
 
