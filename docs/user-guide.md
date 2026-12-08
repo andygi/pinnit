@@ -18,6 +18,8 @@ Pinnit is now active, but nothing is visible on your site yet — you decide whe
 
 ## 2. Add the button and the list
 
+![A wishlist page with the pin button, the item count, and the visitor's list](screenshots/wishlist-page.png)
+
 A wishlist needs two things on your site: a **pin button** (visitors click it to save an item) and a **list** (where saved items are shown). You can add both to any page or post.
 
 ### Option A — the block (recommended, works in the block editor)
@@ -48,6 +50,8 @@ The list shortcode accepts three optional attributes:
 Instead of placing a button on every post, you can have Pinnit add it for you: in **Settings → Pinnit**, turn on **"Add the wishlist button to posts automatically"**. The button is then appended to every single post (never to pages), and it is skipped on any post where you already placed a button with a shortcode or block — nothing ever appears twice.
 
 ## 3. Choose what visitors can pin
+
+![The Pinnit settings screen: setup steps, guest and sharing toggles, pinnable content types, and button appearance](screenshots/settings-screen.png)
 
 In **Settings → Pinnit**, under **"Where the wishlist button appears"**, tick the content types visitors may pin — for example Posts, Pages, and (if you run WooCommerce) Products.
 
