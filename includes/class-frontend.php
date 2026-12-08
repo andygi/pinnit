@@ -177,7 +177,7 @@ final class Frontend {
 					'itemId'        => $item_id,
 					'loginRequired' => true,
 				),
-				'<button type="button" class="pinnit-button-fallback" disabled>' . esc_html__( 'Log in to use wishlists.', 'pinnit' ) . '</button>'
+				'<button type="button" class="pinnit-button-fallback wp-element-button" disabled>' . esc_html__( 'Log in to use wishlists.', 'pinnit' ) . '</button>'
 			);
 		}
 
@@ -196,7 +196,7 @@ final class Frontend {
 		return self::mount(
 			$props,
 			sprintf(
-				'<button type="button" class="pinnit-button-fallback" aria-pressed="%1$s">%2$s</button>',
+				'<button type="button" class="pinnit-button-fallback wp-element-button" aria-pressed="%1$s">%2$s</button>',
 				$pinned ? 'true' : 'false',
 				esc_html( $label )
 			)

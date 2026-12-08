@@ -98,7 +98,7 @@ export function PinnitButton( {
 			<span className="pinnit-button-wrap">
 				<button
 					type="button"
-					className="pinnit-button is-login-required"
+					className="pinnit-button is-login-required wp-element-button"
 					disabled
 				>
 					{ __( 'Log in to use wishlists.', 'pinnit' ) }
@@ -112,7 +112,9 @@ export function PinnitButton( {
 			<button
 				type="button"
 				className={
-					pinned ? 'pinnit-button is-pinned' : 'pinnit-button'
+					pinned
+						? 'pinnit-button is-pinned wp-element-button'
+						: 'pinnit-button wp-element-button'
 				}
 				aria-pressed={ pinned }
 				aria-busy={ busy }

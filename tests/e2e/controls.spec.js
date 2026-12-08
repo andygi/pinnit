@@ -83,8 +83,7 @@ test.describe( 'List controls', () => {
 			const button = page.locator( '.pinnit-button.is-login-required' );
 			await expect( button ).toBeDisabled();
 			await expect( button ).toHaveText( 'Log in to use wishlists.' );
-			// The disabled button never starts a REST write.
-			await expect( button ).toHaveAttribute( 'disabled', '' );
+			await expect( button ).toHaveClass( /wp-element-button/ );
 		} finally {
 			wpEval(
 				"$s = get_option( 'pinnit_settings' ); $s['guest_lists_enabled'] = true; update_option( 'pinnit_settings', $s );"

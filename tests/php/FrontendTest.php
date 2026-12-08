@@ -106,6 +106,11 @@ class FrontendTest extends TestCase {
 
 		$this->assertStringContainsString( 'aria-pressed="true"', $html );
 		$this->assertStringContainsString( 'Remove from wishlist', $html );
+		$this->assertStringContainsString(
+			'class="pinnit-button-fallback wp-element-button"',
+			$html,
+			'The fallback carries the shared WordPress button class so block themes style it.'
+		);
 	}
 
 	/**
@@ -279,6 +284,7 @@ class FrontendTest extends TestCase {
 		$this->assertTrue( $props['loginRequired'] );
 		$this->assertStringContainsString( 'disabled', $html );
 		$this->assertStringContainsString( 'Log in to use wishlists.', $html );
+		$this->assertStringContainsString( 'wp-element-button', $html );
 		$this->assertStringNotContainsString( 'aria-pressed', $html, 'No toggle state is offered.' );
 	}
 

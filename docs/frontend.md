@@ -37,6 +37,10 @@ at least one mount actually rendered on the page. The block editor script
 (`build/block.js`) loads only with the block editor. No remote template
 fetches, no icon fonts, no jQuery: the icon is an inline SVG.
 
+## Theme styling
+
+The pin button carries the shared WordPress button class `wp-element-button` — the same class core's Button block emits — in addition to Pinnit's own classes, on both the server-rendered fallback and the React-rendered button. Block themes that style buttons through `theme.json` (`styles.elements.button`, selector `.wp-element-button, .wp-block-button__link`) therefore style the Pinnit button out of the box, with no theme changes needed. Pinnit's own stylesheet only sets structural properties (flex layout, gap, cursor), so a theme's colors, padding, and radius apply cleanly; where a theme defines no button styles, the button keeps its browser-default look with Pinnit's structural layout. For precise custom CSS, target `pinnit-button` and its state classes (`is-pinned`, `is-login-required`).
+
 ## Sharing
 
 - The share box appears only when the `share_box` attribute (or block
