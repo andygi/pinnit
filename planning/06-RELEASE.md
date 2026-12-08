@@ -2,7 +2,7 @@
 
 ## Prerequisites
 
-Phases 0–5 exit criteria are met, including full legacy parity and the admin/basic-user guide. Do not submit a listing or release artifact until the final policy and compatibility reviews are current. Do not make claims that Pinnit fixes or succeeds GD Mylist; seek Plugin Team guidance before submission if such a continuity claim or policy question is introduced.
+Phases 0–5 and [05B](05b-BUTTON-CUSTOMIZATION.md) exit criteria are met, including full legacy parity, the admin/basic-user guide, and button customization (icon choice, editable labels, shared button classes). Do not submit a listing or release artifact until the final policy and compatibility reviews are current. Do not make claims that Pinnit fixes or succeeds GD Mylist; seek Plugin Team guidance before submission if such a continuity claim or policy question is introduced.
 
 ## Accounts and software
 

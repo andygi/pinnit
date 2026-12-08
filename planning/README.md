@@ -16,10 +16,11 @@ The requested working copy is `/Users/test/lavori/github/pinnit/pinnit-repo/`. T
    - [04a — Core parity](04a-LEGACY-PARITY-CORE.md) (complete; see its closure matrix)
    - [04b — Pinnit feature completion](04b-FEATURE-COMPLETION.md) (revised scope: automatic insertion, Pinnit-native theme hooks, browser coverage, performance recheck)
    - [04c — Button styling conventions](04c-BUTTON-STYLE-CONVENTIONS.md) (research + adopt a common WordPress button CSS class if one is reliable)
-6. [05 — Admin usability and basic-user documentation](05-ADMIN-AND-GUIDES.md)
-7. [06 — WordPress.org release and maintenance](06-RELEASE.md)
+6. [05 — Admin usability and basic-user documentation](05-ADMIN-AND-GUIDES.md) (complete; see its phase document)
+7. [05B — Button customization: pin icon, editable labels, and shared button classes](05b-BUTTON-CUSTOMIZATION.md)
+8. [06 — WordPress.org release and maintenance](06-RELEASE.md)
 
-The ordered path is: implement the new frontend, close the functionality parity matrix and complete Pinnit's feature set, improve admin usability and basic-user guidance, then prepare and publish the WordPress.org release. The SVN workflow is in [Phase 6](06-RELEASE.md#wordpressorg-publishing-path). Do not skip a phase gate. Record decisions and test evidence in this repository. The name **Pinnit** and candidate slug `pinnit` may be used during development; confirm/change WordPress.org's generated slug after preparing the complete submission ZIP and before review begins. Any Plugin Team guidance about continuity is needed only if a continuity claim or policy question is introduced; do not make cause-specific claims.
+The ordered path is: implement the new frontend, close the functionality parity matrix and complete Pinnit's feature set, improve admin usability and basic-user guidance, finish button customization (icon choice, editable labels, shared button classes), then prepare and publish the WordPress.org release. The SVN workflow is in [Phase 6](06-RELEASE.md#wordpressorg-publishing-path). Do not skip a phase gate. Record decisions and test evidence in this repository. The name **Pinnit** and candidate slug `pinnit` may be used during development; confirm/change WordPress.org's generated slug after preparing the complete submission ZIP and before review begins. Any Plugin Team guidance about continuity is needed only if a continuity claim or policy question is introduced; do not make cause-specific claims.
 
 ## Scope and decisions
 
