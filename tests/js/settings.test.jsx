@@ -13,6 +13,7 @@ const initialSettings = {
 	sharing_enabled: true,
 	allowed_post_types: [ 'post', 'page' ],
 	auto_insert_button: false,
+	button_css_classes: '',
 	delete_on_uninstall: false,
 };
 
@@ -80,6 +81,49 @@ describe( 'PinnitSettings', () => {
 			} )
 		);
 		expect( await screen.findByText( 'Settings saved.' ) ).toBeTruthy();
+	} );
+
+	it( 'saves the button CSS class setting', async () => {
+		const { api } = renderApp();
+		api.mockResolvedValue( {
+			...initialSettings,
+			button_css_classes: 'theme-cta',
+		} );
+
+		fireEvent.change(
+			screen.getByLabelText( 'Button CSS classes (optional)' ),
+			{ target: { value: 'theme-cta' } }
+		);
+		fireEvent.click(
+			screen.getByRole( 'button', { name: 'Save changes' } )
+		);
+
+		await waitFor( () =>
+			expect( api ).toHaveBeenCalledWith( {
+				path: '/pinnit/v1/settings',
+				method: 'POST',
+				data: { ...initialSettings, button_css_classes: 'theme-cta' },
+			} )
+		);
+		// The notice and its a11y-speak mirror both carry the text.
+		await waitFor( () =>
+			expect(
+				screen.getAllByText( 'Settings saved.' ).length
+			).toBeGreaterThan( 0 )
+		);
+	} );
+
+	it( 'groups settings into plain-language sections with a setup panel', () => {
+		renderApp();
+		expect(
+			screen.getByText( 'Set up wishlists in three steps' )
+		).toBeTruthy();
+		expect( screen.getByText( 'How visitors use wishlists' ) ).toBeTruthy();
+		expect(
+			screen.getByText( 'Where the wishlist button appears' )
+		).toBeTruthy();
+		expect( screen.getByText( 'Button appearance' ) ).toBeTruthy();
+		expect( screen.getByText( 'Data and privacy' ) ).toBeTruthy();
 	} );
 
 	it( 'shows an error when the server rejects the save', async () => {

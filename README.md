@@ -1,16 +1,29 @@
 # Pinnit
 
-Pinnit is a new WordPress wishlist plugin. This repository contains the initial development scaffold; the plugin features and release package are not ready yet.
+Pinnit is a WordPress wishlist plugin: logged-in users and (optionally) guests keep a personal list of posts, pages, and other public content. It ships a `[pinnit_button]` and a `[pinnit_list]` shortcode, a `pinnit/list` block, an optional automatic button on single posts, read-only share links, `pinnit_button` / `pinnit_list` theme action hooks, and a `wp-element-button`-compatible, configurable pin button.
+
+## For site owners
+
+The task-oriented guide — installing, adding buttons and lists, guests, sharing, styling, privacy, and troubleshooting — lives in [docs/user-guide.md](docs/user-guide.md).
+
+## For developers
+
+Reference documentation:
+
+- [docs/api.md](docs/api.md) — the `pinnit/v1` REST API and its authorization contract.
+- [docs/frontend.md](docs/frontend.md) — shortcode/block/hook reference, frontend markup, styling, and accessibility.
+- [docs/data-model.md](docs/data-model.md) — storage schema, ownership, and data lifecycle.
+- [docs/threat-model.md](docs/threat-model.md) — security boundaries and decisions.
 
 ## Plan
 
-The ordered build and release plan is in [planning/README.md](planning/README.md). Phase 0 records the selected defaults and remaining decisions.
+The ordered build and release plan is in [planning/README.md](planning/README.md).
 
 ## Development tools
 
 - Node.js with pnpm `12.21.0` for JavaScript tooling.
 - PHP 8.3+ for plugin code and Composer tooling.
-- Docker for the planned disposable WordPress environment.
+- Docker for the disposable WordPress environment.
 
 Use pnpm exclusively. The WordPress.org slug is provisional; confirm it after preparing the complete submission ZIP and before review begins.
 
@@ -24,19 +37,17 @@ pnpm env:start
 pnpm env:status
 ```
 
-Use `pnpm env:stop` to stop the containers. To compare legacy GD Mylist behavior, create the ignored `.wp-env.override.json` with both plugins in its `plugins` array, for example:
+Use `pnpm env:stop` to stop the containers.
 
-```json
-{
-  "plugins": [
-    ".",
-    "/path/to/gd-mylist"
-  ]
-}
-```
+## Verification commands
 
-Use the local GD Mylist checkout path in place of `/path/to/gd-mylist`. The override is machine-specific and must not be committed. Never use real customer data in this disposable environment.
+- `pnpm build` — production asset build (required before the dev site serves the bundles).
+- `pnpm lint:js` and `pnpm lint:js:wp` — JavaScript syntax and WordPress coding standards.
+- `pnpm lint:php` — PHP syntax checks through the wp-env containers (no host PHP needed).
+- `pnpm lint:php:standards` — PHP coding standards via the `composer:2` image.
+- `pnpm test:php` — PHPUnit suite (WP 6.6.2 / PHP 8.3 / MariaDB 10.11 inside wp-env; `vendor/` must be installed first).
+- `pnpm test:js` — Vitest unit tests.
+- `pnpm test:e2e` — Playwright browser suite against the local environment.
+- `pnpm audit --audit-level=high` — dependency advisories; `pnpm license:inventory` — license metadata.
 
-With that local override in place, run `pnpm baseline` to seed repeatable synthetic records and capture browser responses, asset transfers, SQL counts, and timings for the legacy plugin. The command modifies only the disposable wp-env database.
-
-Run `pnpm lint:js` for JavaScript syntax checks, `pnpm lint:php` for PHP syntax checks, `pnpm audit --audit-level=high` for dependency advisories, and `pnpm license:inventory` for installed-package license metadata. PHP lint uses the running wp-env container when host PHP 8.3+ is unavailable. GitHub Actions runs these checks and validates the Composer manifest; the production asset build will be selected once frontend source files exist.
+GitHub Actions runs the same checks; see `.github/workflows/ci.yml`.

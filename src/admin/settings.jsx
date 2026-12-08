@@ -12,7 +12,9 @@ import {
 	Button,
 	CheckboxControl,
 	Notice,
+	PanelBody,
 	Spinner,
+	TextControl,
 	ToggleControl,
 } from '@wordpress/components';
 import {
@@ -117,64 +119,140 @@ export function PinnitSettings( {
 				</Notice>
 			) }
 
-			<ToggleControl
-				label={ __( 'Allow guest wishlists', 'pinnit' ) }
-				help={ __(
-					'Let visitors keep a wishlist in this browser without an account.',
-					'pinnit'
-				) }
-				checked={ !! settings.guest_lists_enabled }
-				onChange={ ( value ) => update( 'guest_lists_enabled', value ) }
-			/>
+			<PanelBody
+				title={ __( 'Set up wishlists in three steps', 'pinnit' ) }
+				initialOpen
+				className="pinnit-settings__setup"
+			>
+				<ol>
+					<li>
+						{ __(
+							'Add a wishlist button and a wishlist list to a page with the `pinnit/list` block or the `[pinnit_button]` / `[pinnit_list]` shortcodes.',
+							'pinnit'
+						) }
+					</li>
+					<li>
+						{ __(
+							'Under “Where the wishlist button appears”, choose which content types visitors can pin.',
+							'pinnit'
+						) }
+					</li>
+					<li>
+						{ __(
+							'Under “How visitors use wishlists”, decide whether guests (logged-out visitors) can keep a list and whether owners can share it.',
+							'pinnit'
+						) }
+					</li>
+				</ol>
+				<p>
+					{ __(
+						'Full instructions live in the Pinnit user guide (docs/user-guide.md).',
+						'pinnit'
+					) }
+				</p>
+			</PanelBody>
 
-			<ToggleControl
-				label={ __( 'Enable wishlist sharing', 'pinnit' ) }
-				help={ __(
-					'Owners can create read-only share links for their wishlist.',
-					'pinnit'
-				) }
-				checked={ !! settings.sharing_enabled }
-				onChange={ ( value ) => update( 'sharing_enabled', value ) }
-			/>
+			<PanelBody
+				title={ __( 'How visitors use wishlists', 'pinnit' ) }
+				initialOpen
+			>
+				<ToggleControl
+					label={ __( 'Allow guest wishlists', 'pinnit' ) }
+					help={ __(
+						'Let visitors keep a wishlist in this browser without an account. Each visitor gets a private, anonymous list tied to a browser cookie that expires after 30 days. Logged-out visitors see a log-in prompt instead when this is off.',
+						'pinnit'
+					) }
+					checked={ !! settings.guest_lists_enabled }
+					onChange={ ( value ) =>
+						update( 'guest_lists_enabled', value )
+					}
+				/>
 
-			<fieldset className="pinnit-settings__post-types">
-				<legend>{ __( 'Pinnable content types', 'pinnit' ) }</legend>
-				{ postTypes.map( ( postType ) => (
-					<CheckboxControl
-						key={ postType.name }
-						label={ postType.label }
-						checked={ (
-							settings.allowed_post_types || []
-						).includes( postType.name ) }
-						onChange={ ( checked ) =>
-							togglePostType( postType.name, checked )
-						}
-					/>
-				) ) }
-			</fieldset>
+				<ToggleControl
+					label={ __( 'Enable wishlist sharing', 'pinnit' ) }
+					help={ __(
+						'Owners get a “Share list” box that creates a read-only link to their wishlist. Anyone with the link can view the list; nobody can change it. Sharing can be turned off per link at any time.',
+						'pinnit'
+					) }
+					checked={ !! settings.sharing_enabled }
+					onChange={ ( value ) => update( 'sharing_enabled', value ) }
+				/>
+			</PanelBody>
 
-			<ToggleControl
-				label={ __(
-					'Add the wishlist button to posts automatically',
-					'pinnit'
-				) }
-				help={ __(
-					'Append the pin/unpin button to the content of single posts. Posts only — pages are never changed. Skipped when the button is already placed with a shortcode or block.',
-					'pinnit'
-				) }
-				checked={ !! settings.auto_insert_button }
-				onChange={ ( value ) => update( 'auto_insert_button', value ) }
-			/>
+			<PanelBody
+				title={ __( 'Where the wishlist button appears', 'pinnit' ) }
+				initialOpen
+			>
+				<fieldset className="pinnit-settings__post-types">
+					<legend>
+						{ __( 'Pinnable content types', 'pinnit' ) }
+					</legend>
+					<p className="description">
+						{ __(
+							'Visitors can pin items of these types. Existing pins of a type you remove stay stored but disappear from public lists.',
+							'pinnit'
+						) }
+					</p>
+					{ postTypes.map( ( postType ) => (
+						<CheckboxControl
+							key={ postType.name }
+							label={ postType.label }
+							checked={ (
+								settings.allowed_post_types || []
+							).includes( postType.name ) }
+							onChange={ ( checked ) =>
+								togglePostType( postType.name, checked )
+							}
+						/>
+					) ) }
+				</fieldset>
 
-			<ToggleControl
-				label={ __( 'Delete all data on uninstall', 'pinnit' ) }
-				help={ __(
-					'When enabled, uninstalling Pinnit permanently removes every wishlist and all settings. Deactivation never deletes data.',
-					'pinnit'
-				) }
-				checked={ !! settings.delete_on_uninstall }
-				onChange={ ( value ) => update( 'delete_on_uninstall', value ) }
-			/>
+				<ToggleControl
+					label={ __(
+						'Add the wishlist button to posts automatically',
+						'pinnit'
+					) }
+					help={ __(
+						'Append the pin/unpin button to the content of single posts. Posts only — pages are never changed. Skipped when the button is already placed with a shortcode or block.',
+						'pinnit'
+					) }
+					checked={ !! settings.auto_insert_button }
+					onChange={ ( value ) =>
+						update( 'auto_insert_button', value )
+					}
+				/>
+			</PanelBody>
+
+			<PanelBody
+				title={ __( 'Button appearance', 'pinnit' ) }
+				initialOpen
+			>
+				<TextControl
+					label={ __( 'Button CSS classes (optional)', 'pinnit' ) }
+					help={ __(
+						'Extra CSS class names (space-separated) applied to every wishlist button, so it can match your theme’s button styles — for example a class your theme or a page builder defines. Pinnit’s own classes and the shared WordPress `wp-element-button` class are always kept. Anything that is not a valid class name is removed on save.',
+						'pinnit'
+					) }
+					value={ settings.button_css_classes || '' }
+					onChange={ ( value ) =>
+						update( 'button_css_classes', value )
+					}
+				/>
+			</PanelBody>
+
+			<PanelBody title={ __( 'Data and privacy', 'pinnit' ) } initialOpen>
+				<ToggleControl
+					label={ __( 'Delete all data on uninstall', 'pinnit' ) }
+					help={ __(
+						'When enabled, uninstalling Pinnit permanently removes every wishlist and all settings. Deactivation never deletes data.',
+						'pinnit'
+					) }
+					checked={ !! settings.delete_on_uninstall }
+					onChange={ ( value ) =>
+						update( 'delete_on_uninstall', value )
+					}
+				/>
+			</PanelBody>
 
 			<Button
 				variant="primary"

@@ -7,21 +7,55 @@ Stable tag: 0.1.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Pinnit is a WordPress plugin for saving posts and pages to a personal list. It is under development; this package is not ready for directory submission.
+Pinnit is a wishlist plugin for WordPress: logged-in users and (optionally) guests keep a personal list of posts, pages, and other public content.
 
 == Description ==
 
-Pinnit is a wishlist plugin for WordPress: logged-in users and (optionally) guests keep a personal list of posts, pages, and other public content. It ships a `[pinnit_button]` and a `[pinnit_list]` shortcode, a `pinnit/list` block, an optional automatic button on single posts, read-only share links, and `pinnit_button` / `pinnit_list` theme action hooks for theme integrations.
+Pinnit lets your visitors save and revisit the content they care about:
+
+* A pin button and a wishlist list, placed with the `pinnit/list` block or the `[pinnit_button]` / `[pinnit_list]` shortcodes.
+* Optional automatic button insertion on single posts, with duplicate protection.
+* Guest wishlists: visitors without an account keep a private list in their own browser (30-day cookie), or log-in-only mode for members.
+* Read-only share links that owners can create and revoke at any time.
+* A pin button that matches modern themes out of the box (`wp-element-button`) plus a setting to add your theme's own button CSS classes.
+* Configurable pinnable content types, including WooCommerce products when active.
+* `pinnit_button` / `pinnit_list` theme action hooks for theme integrations.
+* Works without JavaScript: server-rendered button and list fallbacks.
+* Privacy-friendly: server-side ownership, personal-data export/erase for members, guest self-erasure, and no external services.
 
 == Installation ==
 
-This development scaffold is not ready for installation on a production site or submission to WordPress.org.
+1. In your WordPress admin, go to Plugins → Add New → Upload Plugin.
+2. Upload `pinnit.zip` and click Install Now.
+3. Click Activate.
+4. Go to Settings → Pinnit to choose pinnable content types, guest access, sharing, and button styling.
+5. Add the wishlist to a page with the `pinnit/list` block or the `[pinnit_button]` / `[pinnit_list]` shortcodes.
+
+Full walkthrough: the Pinnit user guide (`docs/user-guide.md` in the plugin folder).
+
+== Frequently Asked Questions ==
+
+= Do guests need an account or email address? =
+
+No. Guest wishlists are anonymous and live in the visitor's browser for 30 days. Turn "Allow guest wishlists" off in Settings → Pinnit to restrict wishlists to logged-in users.
+
+= Can visitors share their wishlist? =
+
+Yes, when sharing is enabled: the "Share list" box creates a read-only link that can be revoked at any time.
+
+= The button doesn't match my theme. =
+
+Add your theme's button CSS class in Settings → Pinnit → Button appearance. Pinnit also carries the shared `wp-element-button` class, so block themes style it automatically.
+
+= What happens to wishlists if I deactivate or delete the plugin? =
+
+Deactivating keeps all data. Uninstalling keeps it too, unless "Delete all data on uninstall" is enabled in the settings.
 
 == Privacy ==
 
-Privacy, retention, export, erasure, and sharing details will be documented before release.
+Wishlists are stored in your own WordPress database; nothing is sent to external services. Logged-in users' lists can be exported or erased with the standard WordPress personal-data tools. Guest lists are anonymous, browser-bound, expire after 30 days, and can be erased by the visitor with the "Clear list" control.
 
 == Changelog ==
 
 = 0.1.0 =
-* Initial development scaffold.
+* Initial release: pin button and wishlist list (block, shortcodes, theme hooks), automatic button insertion, guest wishlists, read-only share links, configurable content types and button classes, personal-data export/erase, and a no-JavaScript fallback for every component.

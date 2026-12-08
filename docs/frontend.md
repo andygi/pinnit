@@ -41,6 +41,8 @@ fetches, no icon fonts, no jQuery: the icon is an inline SVG.
 
 The pin button carries the shared WordPress button class `wp-element-button` — the same class core's Button block emits — in addition to Pinnit's own classes, on both the server-rendered fallback and the React-rendered button. Block themes that style buttons through `theme.json` (`styles.elements.button`, selector `.wp-element-button, .wp-block-button__link`) therefore style the Pinnit button out of the box, with no theme changes needed. Pinnit's own stylesheet only sets structural properties (flex layout, gap, cursor), so a theme's colors, padding, and radius apply cleanly; where a theme defines no button styles, the button keeps its browser-default look with Pinnit's structural layout. For precise custom CSS, target `pinnit-button` and its state classes (`is-pinned`, `is-login-required`).
 
+Site owners can add extra classes through the **Button CSS classes** setting (Settings → Pinnit → Button appearance). The value is a space-separated list of class names; each token must already be a valid CSS class name — tokens containing anything else (e.g. `onclick=…`, quotes, tags) are dropped on save, duplicates are removed, and Pinnit's own structural classes (`pinnit-button`, `wp-element-button`, the state classes) are always preserved and never overridable through the setting. The configured classes are applied identically to the server-rendered fallback and the React button; themes and page builders can therefore restyle the button with their own classes (for example `btn btn-primary`).
+
 ## Sharing
 
 - The share box appears only when the `share_box` attribute (or block

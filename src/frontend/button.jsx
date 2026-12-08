@@ -40,6 +40,7 @@ function HeartIcon( { filled } ) {
  * @param {number}                                props.itemId        Post ID.
  * @param {string}                                props.initialState  `pinned` or `none`.
  * @param {boolean}                               props.loginRequired Guest lists are disabled and the viewer is logged out.
+ * @param {string}                                props.buttonClasses Extra space-separated CSS classes from the button class setting.
  * @param {string}                                props.restNamespace REST namespace.
  * @param {( config: Object ) => Promise<Object>} props.api           Fetch function (overridable for tests).
  * @return {import('react').ReactElement} The button.
@@ -48,6 +49,7 @@ export function PinnitButton( {
 	itemId,
 	initialState = 'none',
 	loginRequired = false,
+	buttonClasses = '',
 	restNamespace = 'pinnit/v1',
 	api = apiFetch,
 } ) {
@@ -93,12 +95,15 @@ export function PinnitButton( {
 		}
 	}, [ busy, itemId, pinned, restNamespace, api ] );
 
+	const extraClasses =
+		typeof buttonClasses === 'string' ? buttonClasses.trim() : '';
+
 	if ( loginRequired ) {
 		return (
 			<span className="pinnit-button-wrap">
 				<button
 					type="button"
-					className="pinnit-button is-login-required wp-element-button"
+					className={ `pinnit-button is-login-required wp-element-button ${ extraClasses }`.trim() }
 					disabled
 				>
 					{ __( 'Log in to use wishlists.', 'pinnit' ) }
@@ -111,11 +116,9 @@ export function PinnitButton( {
 		<span className="pinnit-button-wrap">
 			<button
 				type="button"
-				className={
-					pinned
-						? 'pinnit-button is-pinned wp-element-button'
-						: 'pinnit-button wp-element-button'
-				}
+				className={ `pinnit-button ${ pinned ? 'is-pinned' : '' } wp-element-button ${ extraClasses }`
+					.replace( /\s+/g, ' ' )
+					.trim() }
 				aria-pressed={ pinned }
 				aria-busy={ busy }
 				disabled={ busy }

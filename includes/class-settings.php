@@ -39,6 +39,7 @@ final class Settings {
 			'sharing_enabled'     => true,
 			'allowed_post_types'  => array( 'post', 'page' ),
 			'auto_insert_button'  => false,
+			'button_css_classes'  => '',
 			'delete_on_uninstall' => false,
 		);
 	}
@@ -139,8 +140,65 @@ final class Settings {
 				$allowed_post_types
 			),
 			'auto_insert_button'  => self::to_bool( $settings['auto_insert_button'] ?? null, $defaults['auto_insert_button'] ),
+			'button_css_classes'  => self::sanitize_class_list( $settings['button_css_classes'] ?? $defaults['button_css_classes'] ),
 			'delete_on_uninstall' => self::to_bool( $settings['delete_on_uninstall'] ?? null, $defaults['delete_on_uninstall'] ),
 		);
+	}
+
+	/**
+	 * Normalize a space-separated CSS class list for the pin button.
+	 *
+	 * Extra classes let site owners match their theme's button styles. Each
+	 * token is reduced to a safe class name (`sanitize_html_class` drops
+	 * everything but letters, digits, hyphens, and underscores, so no
+	 * executable content survives), duplicates are removed, and Pinnit's own
+	 * structural classes are rejected — the renderers always add those
+	 * themselves and must stay in control of them.
+	 *
+	 * @param mixed $value Raw value, typically a space-separated string.
+	 * @return string Clean space-separated class list.
+	 */
+	public static function sanitize_class_list( $value ): string {
+		if ( ! is_string( $value ) ) {
+			return '';
+		}
+
+		$reserved = array(
+			'pinnit-button',
+			'pinnit-button-fallback',
+			'pinnit-button-wrap',
+			'pinnit-button__icon',
+			'pinnit-button__label',
+			'pinnit-button__status',
+			'pinnit-root',
+			'wp-element-button',
+			'is-pinned',
+			'is-login-required',
+			'is-busy',
+		);
+
+		$tokens = preg_split( '/\s+/', trim( $value ), -1, PREG_SPLIT_NO_EMPTY );
+
+		if ( ! is_array( $tokens ) ) {
+			return '';
+		}
+
+		$clean = array();
+
+		foreach ( $tokens as $token ) {
+			// Only accept tokens that are already valid class names; tokens
+			// that sanitize_html_class would rewrite (onclick=alert(1),
+			// <script>, "quoted") are dropped, not mangled into class names.
+			$class = sanitize_html_class( $token );
+
+			if ( '' === $class || $class !== $token || in_array( $class, $reserved, true ) || in_array( $class, $clean, true ) ) {
+				continue;
+			}
+
+			$clean[] = $class;
+		}
+
+		return implode( ' ', $clean );
 	}
 
 	/**

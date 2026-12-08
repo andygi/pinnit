@@ -350,6 +350,28 @@ class RestControllerTest extends TestCase {
 	}
 
 	/**
+	 * The button CSS class setting round-trips through the settings route
+	 * and is sanitized server-side.
+	 *
+	 * @return void
+	 */
+	public function test_settings_roundtrip_button_css_classes(): void {
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
+
+		$saved = $this->dispatch(
+			'POST',
+			'/pinnit/v1/settings',
+			array(),
+			wp_json_encode( array( 'button_css_classes' => 'theme-cta  onclick=alert(1) theme-cta' ) )
+		);
+		$this->assertSame( 200, $saved->get_status() );
+		$this->assertSame( 'theme-cta', $saved->get_data()['button_css_classes'] );
+
+		$reread = $this->dispatch( 'GET', '/pinnit/v1/settings' );
+		$this->assertSame( 'theme-cta', $reread->get_data()['button_css_classes'] );
+	}
+
+	/**
 	 * CSRF: core's cookie authentication rejects bad wp_rest nonces before
 	 * routes run. Missing nonces downgrade to anonymous; invalid ones error.
 	 *

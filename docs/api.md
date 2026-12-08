@@ -92,6 +92,8 @@ Response `200`: the full settings object (defaults applied):
   "guest_lists_enabled": true,
   "sharing_enabled": true,
   "allowed_post_types": ["post", "page"],
+  "auto_insert_button": false,
+  "button_css_classes": "",
   "delete_on_uninstall": false
 }
 ```
@@ -106,6 +108,8 @@ value (merge semantics); provided keys must match the schema:
 | `guest_lists_enabled`  | boolean          |                                        |
 | `sharing_enabled`      | boolean          |                                        |
 | `allowed_post_types`   | array of string  | Unknown post types are dropped server-side; an empty list resets to defaults. Core also accepts comma-separated scalar strings for array args. |
+| `auto_insert_button`   | boolean          |                                        |
+| `button_css_classes`   | string           | Space-separated extra CSS classes for the pin button; sanitized server-side (invalid tokens dropped, duplicates removed, Pinnit structural classes rejected). |
 | `delete_on_uninstall`  | boolean          |                                        |
 
 Response `200`: the sanitized settings as stored. A write that changes nothing

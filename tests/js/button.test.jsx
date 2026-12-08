@@ -140,4 +140,66 @@ describe( 'PinnitButton login-required state', () => {
 		expect( screen.getByText( 'Log in to use wishlists.' ) ).toBeTruthy();
 		expect( api ).not.toHaveBeenCalled();
 	} );
+
+	it( 'applies configured CSS classes to the login-required button', () => {
+		render(
+			<PinnitButton
+				itemId={ 12 }
+				initialState="none"
+				loginRequired={ true }
+				buttonClasses="theme-quiet"
+				api={ vi.fn() }
+			/>
+		);
+
+		expect( screen.getByRole( 'button' ).className ).toBe(
+			'pinnit-button is-login-required wp-element-button theme-quiet'
+		);
+	} );
+} );
+
+describe( 'PinnitButton theme classes', () => {
+	it( 'appends configured classes to the unpinned state and keeps its own', () => {
+		render(
+			<PinnitButton
+				itemId={ 12 }
+				initialState="none"
+				buttonClasses="theme-cta theme-plain"
+				api={ vi.fn() }
+			/>
+		);
+		expect( screen.getByRole( 'button' ).className ).toBe(
+			'pinnit-button wp-element-button theme-cta theme-plain'
+		);
+	} );
+
+	it( 'appends configured classes to the pinned state and keeps its own', () => {
+		render(
+			<PinnitButton
+				itemId={ 12 }
+				initialState="pinned"
+				buttonClasses="theme-cta theme-plain"
+				api={ vi.fn() }
+			/>
+		);
+		expect( screen.getByRole( 'button' ).className ).toBe(
+			'pinnit-button is-pinned wp-element-button theme-cta theme-plain'
+		);
+	} );
+
+	it( 'tolerates missing or whitespace-only class props', () => {
+		const { rerender } = render(
+			<PinnitButton itemId={ 12 } api={ vi.fn() } />
+		);
+		expect( screen.getByRole( 'button' ).className ).toBe(
+			'pinnit-button wp-element-button'
+		);
+
+		rerender(
+			<PinnitButton itemId={ 12 } buttonClasses="   " api={ vi.fn() } />
+		);
+		expect( screen.getByRole( 'button' ).className ).toBe(
+			'pinnit-button wp-element-button'
+		);
+	} );
 } );

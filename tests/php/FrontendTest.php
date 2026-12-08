@@ -11,6 +11,7 @@ use Pinnit\Frontend;
 use Pinnit\Identity;
 use Pinnit\Owner;
 use Pinnit\Repository;
+use Pinnit\Settings;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -111,6 +112,69 @@ class FrontendTest extends TestCase {
 			$html,
 			'The fallback carries the shared WordPress button class so block themes style it.'
 		);
+	}
+
+	/**
+	 * The configured button CSS classes reach both fallbacks and the mount props.
+	 *
+	 * @return void
+	 */
+	public function test_button_classes_reach_fallbacks_and_props(): void {
+		Settings::save( array( 'button_css_classes' => 'theme-cta theme-plain' ) );
+
+		$post_id = self::factory()->post->create();
+		$owner   = Owner::from_user( self::factory()->user->create() );
+		Repository::add_item( $owner, $post_id );
+		wp_set_current_user( $owner->user_id() );
+
+		$html = Frontend::render_button( $post_id );
+
+		$this->assertStringContainsString(
+			'class="pinnit-button-fallback wp-element-button theme-cta theme-plain"',
+			$html,
+			'The fallback keeps Pinnit\'s structural classes and appends the configured ones.'
+		);
+		$this->assertSame( 'theme-cta theme-plain', $this->mount_props( $html )['buttonClasses'] );
+	}
+
+	/**
+	 * Invalid button class input is sanitized away; the fallback stays safe.
+	 *
+	 * @return void
+	 */
+	public function test_button_classes_survive_invalid_setting_content(): void {
+		Settings::save( array( 'button_css_classes' => '<script>alert(1)</script> onclick=alert(1)' ) );
+
+		$post_id = self::factory()->post->create();
+
+		$html = Frontend::render_button( $post_id );
+
+		$this->assertStringNotContainsString( '<script', $html );
+		$this->assertStringNotContainsString( 'onclick', $html );
+		$this->assertStringContainsString( 'class="pinnit-button-fallback wp-element-button"', $html );
+		$this->assertSame( '', $this->mount_props( $html )['buttonClasses'] );
+	}
+
+	/**
+	 * The login-required fallback also carries the configured classes.
+	 *
+	 * @return void
+	 */
+	public function test_login_required_button_carries_configured_classes(): void {
+		Settings::save(
+			array(
+				'guest_lists_enabled' => false,
+				'button_css_classes'  => 'theme-quiet',
+			)
+		);
+
+		$post_id = self::factory()->post->create();
+		wp_set_current_user( 0 );
+
+		$html = Frontend::render_button( $post_id );
+
+		$this->assertStringContainsString( 'pinnit-button-fallback wp-element-button theme-quiet', $html );
+		$this->assertSame( 'theme-quiet', $this->mount_props( $html )['buttonClasses'] );
 	}
 
 	/**

@@ -37,7 +37,7 @@ class SettingsTest extends TestCase {
 		);
 
 		$this->assertSame(
-			array( 'guest_lists_enabled', 'sharing_enabled', 'allowed_post_types', 'auto_insert_button', 'delete_on_uninstall' ),
+			array( 'guest_lists_enabled', 'sharing_enabled', 'allowed_post_types', 'auto_insert_button', 'button_css_classes', 'delete_on_uninstall' ),
 			array_keys( $clean )
 		);
 		$this->assertTrue( $clean['guest_lists_enabled'] );
@@ -61,6 +61,38 @@ class SettingsTest extends TestCase {
 		$clean = Settings::sanitize( array( 'allowed_post_types' => 'not-a-list' ) );
 
 		$this->assertSame( array( 'post', 'page' ), $clean['allowed_post_types'] );
+	}
+
+	public function test_button_css_classes_default_is_empty(): void {
+		$this->assertSame( '', Settings::get( 'button_css_classes' ) );
+	}
+
+	public function test_button_css_classes_are_sanitized_and_deduplicated(): void {
+		$clean = Settings::sanitize(
+			array( 'button_css_classes' => '  my-theme__btn   theme-cta  my-theme__btn  ' )
+		);
+		$this->assertSame( 'my-theme__btn theme-cta', $clean['button_css_classes'] );
+	}
+
+	public function test_button_css_classes_strip_executable_and_invalid_content(): void {
+		$clean = Settings::sanitize(
+			array( 'button_css_classes' => 'ok-class onclick=alert(1) "quoted" <script> 9bad?"' )
+		);
+		$this->assertSame( 'ok-class', $clean['button_css_classes'] );
+	}
+
+	public function test_button_css_classes_reject_pinnit_structural_classes(): void {
+		$clean = Settings::sanitize(
+			array(
+				'button_css_classes' => 'pinnit-button wp-element-button is-pinned pinnit-button-fallback theme-plain',
+			)
+		);
+		$this->assertSame( 'theme-plain', $clean['button_css_classes'] );
+	}
+
+	public function test_button_css_classes_non_string_falls_back_to_empty(): void {
+		$clean = Settings::sanitize( array( 'button_css_classes' => array( 'not', 'a', 'string' ) ) );
+		$this->assertSame( '', $clean['button_css_classes'] );
 	}
 
 	public function test_save_and_roundtrip(): void {

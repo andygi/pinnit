@@ -168,6 +168,11 @@ final class Frontend {
 	public static function render_button( int $item_id ): string {
 		$owner = Identity::owner_for_write();
 
+		// Site-owner classes from the button CSS class setting; Pinnit's own
+		// structural classes are always added separately below.
+		$extra_classes = (string) Settings::get( 'button_css_classes' );
+		$class_attr    = trim( 'pinnit-button-fallback wp-element-button ' . $extra_classes );
+
 		if ( is_wp_error( $owner ) && 'pinnit_login_required' === $owner->get_error_code() ) {
 			// Guests are disabled and the viewer is logged out: a disabled,
 			// non-interactive button (legacy parity for the login prompt).
@@ -176,17 +181,19 @@ final class Frontend {
 					'component'     => 'button',
 					'itemId'        => $item_id,
 					'loginRequired' => true,
+					'buttonClasses' => $extra_classes,
 				),
-				'<button type="button" class="pinnit-button-fallback wp-element-button" disabled>' . esc_html__( 'Log in to use wishlists.', 'pinnit' ) . '</button>'
+				'<button type="button" class="' . esc_attr( $class_attr ) . '" disabled>' . esc_html__( 'Log in to use wishlists.', 'pinnit' ) . '</button>'
 			);
 		}
 
 		$pinned = ! is_wp_error( $owner ) && Repository::has_item( $owner, $item_id );
 
 		$props = array(
-			'component'    => 'button',
-			'itemId'       => $item_id,
-			'initialState' => $pinned ? 'pinned' : 'none',
+			'component'     => 'button',
+			'itemId'        => $item_id,
+			'initialState'  => $pinned ? 'pinned' : 'none',
+			'buttonClasses' => $extra_classes,
 		);
 
 		$label = $pinned
@@ -196,7 +203,8 @@ final class Frontend {
 		return self::mount(
 			$props,
 			sprintf(
-				'<button type="button" class="pinnit-button-fallback wp-element-button" aria-pressed="%1$s">%2$s</button>',
+				'<button type="button" class="%1$s" aria-pressed="%2$s">%3$s</button>',
+				esc_attr( $class_attr ),
 				$pinned ? 'true' : 'false',
 				esc_html( $label )
 			)
