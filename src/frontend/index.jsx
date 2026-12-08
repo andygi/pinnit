@@ -13,7 +13,7 @@ import domReady from '@wordpress/dom-ready';
 import { createElement, createRoot } from '@wordpress/element';
 import { PinnitButton } from './button.jsx';
 import { PinnitList } from './list.jsx';
-import './style.css';
+import './style.scss';
 
 const components = {
 	button: PinnitButton,

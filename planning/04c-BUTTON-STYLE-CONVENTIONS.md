@@ -20,7 +20,7 @@ Find out whether WordPress has a de facto best practice for a shared CSS class n
 | `wp-block-button__link` | Same global-styles selector, but the class is core Button block markup; themes may also target it with block-specific descendant selectors (`.wp-block-button .wp-block-button__link`). | `wp-includes/class-wp-theme-json.php` selector string. | Skip — redundant with `wp-element-button` and more block-specific. |
 | `.button` | Styled ad hoc by classic themes (e.g. Twenty Twenty-One has ~10 `.button` rules in its stylesheet) and by plugins like WooCommerce. Not emitted by core; block themes (TT3 style.css) define nothing for it. | TT1 4.x stylesheet in the env; TT3 style.css has no button rules. | **Do not adopt.** Unpredictable: sometimes styled for generic content links, sometimes absent; a plugin (WooCommerce) would restyle it only when active. Classic-theme owners get the Phase 5 configurable button classes. |
 
-Pinnit's own stylesheet (`src/frontend/style.css`) sets only structural properties on `.pinnit-button` (inline-flex, gap, cursor), so a theme's `wp-element-button` colors, padding, radius, and typography compose cleanly with it.
+Pinnit's own stylesheet (`src/frontend/style.scss`) sets only structural properties on `.pinnit-button` (inline-flex, gap, cursor), so a theme's `wp-element-button` colors, padding, radius, and typography compose cleanly with it.
 
 ## Decision
 

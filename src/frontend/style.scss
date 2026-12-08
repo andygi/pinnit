@@ -1,0 +1,131 @@
+/**
+ * Pinnit frontend styles (kept deliberately small).
+ *
+ * Structural styling only: layout, spacing, and cursors. Colors and
+ * typography come from the active theme — block themes style the pin
+ * button through the shared `wp-element-button` class, and everything
+ * else inherits the theme's text color. Site-owner classes from the
+ * Button CSS classes setting are appended by the renderer; they are
+ * never addressed here, so they always win over Pinnit's styles.
+ *
+ * Compiled to build/style-frontend.css (plus the generated RTL copy).
+ */
+
+// Small inline controls used across the list and the share box. The
+// border keeps `currentColor` so the buttons adapt to any theme.
+@mixin pinnit-inline-button {
+	background: none;
+	border: solid 0.1em;
+	padding: 0.25em 0.5em;
+	cursor: pointer;
+}
+
+// One wishlist row: link left, actions right, hairline separator.
+@mixin pinnit-item-row {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 1em;
+	padding: 0.35em 0;
+	border-bottom: 1px solid #eee;
+}
+
+// Base button. Both render paths — the React button and the
+// no-JavaScript server fallback — carry one of these classes, so they
+// look identical before and after hydration.
+.pinnit-button,
+.pinnit-button-fallback {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.35em;
+	cursor: pointer;
+
+	&[aria-busy='true'] {
+		opacity: 0.6;
+		cursor: progress;
+	}
+}
+
+.pinnit-button__icon {
+	vertical-align: middle;
+}
+
+.pinnit-list {
+	&__items {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+	}
+
+	&__item {
+		@include pinnit-item-row;
+	}
+
+	&__error {
+		color: #b32d2e;
+	}
+
+	&__pagination {
+		display: flex;
+		align-items: center;
+		gap: 0.75em;
+		margin-top: 0.75em;
+	}
+
+	// Every interactive control of the list shares the inline-button
+	// pattern: retry, per-item remove, clear, and both page turns.
+	&__remove,
+	&__clear,
+	&__retry,
+	&__page-prev,
+	&__page-next {
+		@include pinnit-inline-button;
+	}
+}
+
+// The no-JavaScript server fallback mirrors the React list layout so
+// the page looks the same before and after hydration.
+.pinnit-list-fallback {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+
+	li {
+		@include pinnit-item-row;
+	}
+}
+
+.pinnit-share {
+	margin-top: 1em;
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.5em;
+
+	input {
+		flex: 1 1 16rem;
+	}
+
+	// Copy link, Disable sharing, and the initial Create share link all
+	// use the same inline-button pattern as the list controls.
+	&__copy,
+	&__revoke,
+	&__create {
+		@include pinnit-inline-button;
+	}
+}
+
+// Shared with the pin-button status line; kept local so the list works
+// on themes that do not define the core helper class.
+.screen-reader-text {
+	border: 0;
+	clip: rect(1px, 1px, 1px, 1px);
+	clip-path: inset(50%);
+	height: 1px;
+	margin: -1px;
+	overflow: hidden;
+	padding: 0;
+	position: absolute;
+	width: 1px;
+	word-wrap: normal !important;
+}
