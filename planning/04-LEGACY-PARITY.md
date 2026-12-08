@@ -1,4 +1,6 @@
-# Phase 4 — GD Mylist feature parity (overview)
+# Phase 4 — GD Mylist feature parity
+
+> **Status: revised by user decision.** Part A ([04a](04a-LEGACY-PARITY-CORE.md)) is complete with user-approved deviations. GD Mylist compatibility was subsequently descoped: the legacy plugin is deprecated and unused since 2020, so the legacy integration surfaces this phase promised (theme hooks under `gd_mylist_*` names, `gd_add_mylist`/`gd_remove_mylist` AJAX adapters, the `myListData`/`myListButton{id}` markup bridge, `?wish={id}` share entry points, and the migration tooling) will not be built, and Part A's shipped shims (`show_gd_mylist_*` shortcode aliases, migration importer) were removed. The remaining work continues as [Phase 4B — Pinnit feature completion](04b-FEATURE-COMPLETION.md): automatic button insertion, Pinnit-native theme hooks, deferred browser coverage, and the performance recheck. The original phase text below is kept as history; the audit in [04a-legacy-audit.md](04a-legacy-audit.md) remains the behavioral reference. (overview)
 
 Phase 4 is executed in two ordered parts. This document holds the shared objective, prerequisites, and the traceable parity matrix; each part carries its own work items, exit criteria, and gate.
 

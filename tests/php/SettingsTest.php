@@ -61,12 +61,10 @@ class SettingsTest extends TestCase {
 
 	public function test_drop_removes_all_pinnit_options(): void {
 		Settings::save( array( 'guest_lists_enabled' => false ) );
-		update_option( 'pinnit_legacy_migration', array( 'status' => 'complete' ) );
 
 		Settings::drop();
 
 		$this->assertFalse( $this->option_row_exists( Settings::OPTION ) );
-		$this->assertFalse( $this->option_row_exists( 'pinnit_legacy_migration' ) );
 		$this->assertFalse( $this->option_row_exists( 'pinnit_schema_version' ) );
 	}
 }

@@ -52,6 +52,16 @@ Evidence per row at Part A close. Test counts: `pnpm test:php` 98 tests / 419 as
 
 All four deviations below were reviewed and approved by the user; the Part B gate for Part A is satisfied.
 
+### Post-closure decision: GD Mylist compatibility descoped
+
+After Part A closed, the user descoped GD Mylist compatibility entirely (the legacy plugin is deprecated and unused since 2020). Consequences applied in the codebase:
+
+- The `show_gd_mylist_btn` / `show_gd_mylist_list` shortcode aliases shipped in this part were removed. The `show_count` capability they carried was kept as a Pinnit feature: `[pinnit_list show_count="yes"]`.
+- The migration importer (`includes/class-migration.php`, the `wp pinnit migrate-legacy` WP-CLI command, and the `pinnit_legacy_migration` option) was removed, including its settings mapping.
+- The audit inventory ([04a-legacy-audit.md](04a-legacy-audit.md)) is retained as the behavioral reference for the functionality parity that Part A delivered and for [Part B](04b-FEATURE-COMPLETION.md).
+
+The closure matrix above describes Part A as it stood at close; the shortcodes and migration rows are superseded by this decision.
+
 1. Icon customization: legacy `add`/`remove`/`loading` icon class settings have no like-for-like equivalent. Pinnit ships local inline SVG and exposes CSS class hooks (`pinnit-button__icon`) instead of loading Font Awesome. Approval requested to keep this replacement.
 2. Legacy list `print()` semantics: `[show_gd_mylist_list]` now returns output per WordPress shortcode conventions instead of printing directly. `echo`-style behavior is not reproduced.
 3. Browser (Playwright) acceptance coverage for the new count/clear/login controls is deferred to Part B together with the fixture theme/plugin.

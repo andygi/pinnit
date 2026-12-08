@@ -12,7 +12,7 @@ Decision: two custom tables created with `dbDelta()` under the site prefix, Inno
   - `owner_ref` VARCHAR(64) — user ID as a decimal string, or SHA-256 hex of the guest token
   - `item_id` BIGINT UNSIGNED — WordPress post ID
   - `created_at` DATETIME — set by PHP at insert time (UTC, `current_time('mysql', true)`)
-  - UNIQUE `owner_item` (`owner_type`, `owner_ref`, `item_id`) — dedupe and migration idempotency
+  - UNIQUE `owner_item` (`owner_type`, `owner_ref`, `item_id`) — dedupe
   - KEY `item_id` (`item_id`) — "who pinned this post" lookups
 - `{prefix}pinnit_shares` — read-only share handles.
   - `share_id` CHAR(32) hex, PRIMARY KEY — bearer read token
@@ -36,23 +36,8 @@ Schema version is tracked in the `pinnit_schema_version` option. `Schema::instal
 - **Activation:** `Schema::install()`, schema version recorded.
 - **Every admin load:** `Schema::maybe_upgrade()` (repeatable, versioned migrations).
 - **Deactivation:** no storage changes. Data is retained (T9).
-- **Uninstall:** `uninstall.php` does nothing unless `pinnit_settings.delete_on_uninstall` is true; then it drops both tables and deletes `pinnit_settings`, `pinnit_schema_version`, and `pinnit_legacy_migration`. This is the deliberate permanent-cleanup path only.
+- **Uninstall:** `uninstall.php` does nothing unless `pinnit_settings.delete_on_uninstall` is true; then it drops both tables and deletes `pinnit_settings` and `pinnit_schema_version`. This is the deliberate permanent-cleanup path only.
 - **Multisite:** single-site only in v1 (Phase 0 decision). Per-site tables under the current site prefix; no network uninstall fan-out is attempted.
-
-## Legacy migration contract (GD Mylist → Pinnit)
-
-- **User-initiated only.** Phase 1 exposes authenticated-user migration through WP-CLI (`wp pinnit migrate-legacy`). Guest rows are imported only through the browser-bound admin flow planned for Phase 2, where the matching legacy cookie and Pinnit guest token are available together. Nothing runs on activation.
-- **Source validation first:** the service verifies the legacy table exists with the expected columns (`id`, `item_id`, `user_id`, `insert_date`); any mismatch aborts with a structured `WP_Error` before touching data.
-- **Read-only against the source:** only `SELECT` statements are issued against `{prefix}gd_mylist`; the source is never modified, locked, or dropped, and failures preserve it.
-- **Mapping rules:**
-  - `user_id` that is a positive integer matching an existing WP user → imported as that user's Pinnit list.
-  - Guest rows are imported only when the caller passes the legacy guest ID from the current browser's `gb_mylist_guest` cookie, and only those rows are re-keyed to the current browser's Pinnit guest identity. No bulk guest import (Phase 0 decision).
-  - Non-numeric or missing `item_id`/`user_id` values are skipped and counted (malformed rows, T7).
-  - Posts that no longer exist are skipped and counted.
-- **Idempotent / retry-safe:** rows are processed in `id` order with a recorded `last_id` resume point; the destination unique key plus an exists-check make re-runs no-ops for already-imported rows. Re-running a completed migration is safe.
-- **Completion record:** the `pinnit_legacy_migration` option stores status (`idle`/`running`/`complete`/`failed`), counters (imported, skipped duplicates, skipped malformed, skipped missing posts, skipped guests), `last_id`, timestamps, and the source table name used.
-- **Batched:** default 100 rows per pass, configurable, so large tables do not build unbounded queries.
-- **Settings mapping:** on the first (fresh) run, the migration reads the legacy `gd_mylist_settings` option and maps the one setting with a safe Pinnit equivalent: `is_anonymous_allowed` → `guest_lists_enabled`. Retries never re-apply it. The legacy automatic-button and Font Awesome/icon settings have no direct equivalent and are recorded as skipped in the migration status (`settings_mapped`); automatic insertion is implemented in Phase 4B with its own Pinnit setting.
 
 ## Personal data
 

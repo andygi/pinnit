@@ -5,9 +5,7 @@
 | Surface | Tag / name | Attributes | Notes |
 | ------- | ---------- | ---------- | ----- |
 | Shortcode | `[pinnit_button]` | `item_id` (defaults to the current post ID inside the loop) | Pin/unpin toggle for one item. |
-| Shortcode | `[pinnit_list]` | `per_page` (default 20, capped at 100), `share_box` (`yes`/`no`) | The viewer's own wishlist. |
-| Legacy alias | `[show_gd_mylist_btn]` | `item_id` | Same rendering as `[pinnit_button]` (Phase 0 compatibility policy). |
-| Legacy alias | `[show_gd_mylist_list]` | `share_list` (maps to `share_box`), `show_count` (accepted, ignored) | Same rendering as `[pinnit_list]`. |
+| Shortcode | `[pinnit_list]` | `per_page` (default 20, capped at 100), `share_box` (`yes`/`no`), `show_count` (`yes`/`no`, default `no`) | The viewer's own wishlist. |
 | Block | `pinnit/list` | `perPage` (1–100), `shareBox` (bool) | Dynamic block; editor preview is a server render of the same markup. |
 
 ## Mount-point architecture

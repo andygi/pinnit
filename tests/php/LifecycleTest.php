@@ -67,7 +67,6 @@ class LifecycleTest extends TestCase {
 		$this->assertNull( $this->table_exists( Schema::shares_table() ) );
 		$this->assertFalse( $this->option_row_exists( Settings::OPTION ) );
 		$this->assertFalse( $this->option_row_exists( 'pinnit_schema_version' ) );
-		$this->assertFalse( $this->option_row_exists( 'pinnit_legacy_migration' ) );
 	}
 
 	private function include_uninstall(): void {

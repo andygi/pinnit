@@ -190,7 +190,6 @@ final class Settings {
 	public static function drop(): void {
 		delete_option( self::OPTION );
 		delete_option( 'pinnit_schema_version' );
-		delete_option( 'pinnit_legacy_migration' );
 		self::$cache = null;
 	}
 }
