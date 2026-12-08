@@ -12,9 +12,10 @@ The requested working copy is `/Users/test/lavori/github/pinnit/pinnit-repo/`. T
 2. [01 — Secure foundation and data model](01-FOUNDATION.md)
 3. [02 — REST API and admin](02-API-ADMIN.md)
 4. [03 — Frontend, block, and shortcode](03-FRONTEND.md)
-5. [04 — GD Mylist feature parity](04-LEGACY-PARITY.md), executed in two ordered parts:
+5. [04 — GD Mylist feature parity](04-LEGACY-PARITY.md), executed in ordered parts:
    - [04a — Core parity](04a-LEGACY-PARITY-CORE.md) (complete; see its closure matrix)
    - [04b — Pinnit feature completion](04b-FEATURE-COMPLETION.md) (revised scope: automatic insertion, Pinnit-native theme hooks, browser coverage, performance recheck)
+   - [04c — Button styling conventions](04c-BUTTON-STYLE-CONVENTIONS.md) (research + adopt a common WordPress button CSS class if one is reliable)
 6. [05 — Admin usability and basic-user documentation](05-ADMIN-AND-GUIDES.md)
 7. [06 — WordPress.org release and maintenance](06-RELEASE.md)
 

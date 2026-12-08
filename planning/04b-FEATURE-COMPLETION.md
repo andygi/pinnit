@@ -32,4 +32,4 @@ No `gd_*` action names, AJAX endpoints, DOM/JS contracts, or share URL formats a
 
 ## Gate
 
-Deviations from the objectives above need the user's explicit approval before Phase 5 begins.
+Deviations from the objectives above need the user's explicit approval before [Phase 4C](04c-BUTTON-STYLE-CONVENTIONS.md) begins.
