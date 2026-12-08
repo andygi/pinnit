@@ -68,3 +68,10 @@ Phases 0–5 are complete. `wp-element-button` ships on the pin button (Phase 4C
 ## Gate
 
 The icon-license decision (attribution vs. original artwork) and the label-scope decision (pin button only vs. all list buttons) are presented to the user with the evidence before Phase 6 begins. — Both decisions were approved by the user during this phase: (a) keep the Font Awesome thumbtack with CC BY 4.0 attribution, and (b) editable labels for all 11 buttons. Recorded above.
+
+## Post-phase maintenance (2026-12-08, user-requested)
+
+- Stylesheets moved to SASS: `src/frontend/style.css` replaced by `src/frontend/style.scss` (nesting plus `pinnit-inline-button` and `pinnit-item-row` mixins; compiled specificity stays flat, so all documented single-class selectors are unchanged). `sass` added as a devDependency; wp-scripts wires it into the existing build. No behavior or class-contract change.
+- Button-class coverage audit completed against the full button inventory in item 3. Two gaps found and fixed: `.pinnit-share__create` (Create share link) had no inline-button styling and now shares the copy/revoke group; `.pinnit-button-fallback` (no-JS server fallback) now shares the base rule with `.pinnit-button` so both render paths are visually identical, and `.pinnit-list-fallback` uses the item-row mixin to match the React list. This closes the "identically on every render path" claim for the no-JS path.
+- Evidence: `pnpm build`, `pnpm lint:js`, `pnpm test:js` (42), `pnpm test:php` (109/441), `pnpm license:inventory`, `pnpm test:e2e` (12) all green; no-JS fallback page visually verified. Committed as `d7bb6bb`.
+
