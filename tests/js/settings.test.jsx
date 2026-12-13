@@ -207,6 +207,12 @@ describe( 'PinnitSettings button appearance', () => {
 		const { api } = renderApp();
 		api.mockResolvedValue( initialSettings );
 
+		// The label fields live in a collapsed accordion.
+		fireEvent.click(
+			screen.getByRole( 'button', {
+				name: 'Custom button labels (optional)',
+			} )
+		);
 		fireEvent.change( screen.getByLabelText( 'Button icon' ), {
 			target: { value: 'pin' },
 		} );
@@ -230,6 +236,12 @@ describe( 'PinnitSettings button appearance', () => {
 
 	it( 'shows translated defaults as label placeholders', () => {
 		renderApp();
+		// The label fields live in a collapsed accordion.
+		fireEvent.click(
+			screen.getByRole( 'button', {
+				name: 'Custom button labels (optional)',
+			} )
+		);
 		expect(
 			screen
 				.getByLabelText( '“Add to wishlist” label' )

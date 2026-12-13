@@ -82,3 +82,8 @@ The icon-license decision (attribution vs. original artwork) and the label-scope
 - Docs updated: `docs/frontend.md` (Icon and labels), `docs/user-guide.md` section 7, `readme.txt` description.
 - Evidence: `pnpm build` compiled successfully; `pnpm lint:js` / `pnpm lint:js:wp` clean; `pnpm test:js` 44 tests passed; `pnpm test:php` 109 tests / 447 assertions OK (WP 6.6.2 / PHP 8.3 / MariaDB 10.11 in wp-env); `pnpm lint:php` no syntax errors; PHPCS main ruleset clean (tests ruleset reports only the gitignored `tests/e2e/tmp/seed.php` runtime artifact); `pnpm test:e2e` 12 tests passed.
 
+## Post-phase maintenance (2026-12-13, user-requested): labels accordion
+
+- The 11 custom label fields moved into a collapsed sub-accordion ("Custom button labels (optional)") inside the "Button appearance" panel in the admin, reducing the section's visual length. Fields are unmounted while collapsed, so the settings tests and the button-appearance e2e spec now open the accordion before touching label fields; the keyboard-operability spec is unaffected (it tab-tests the CSS-classes field, which stays outside the accordion).
+- Evidence: `pnpm build` compiled successfully; `pnpm lint:js` / `pnpm lint:js:wp` clean; `pnpm test:js` 44 passed; `pnpm test:e2e` 12 passed.
+

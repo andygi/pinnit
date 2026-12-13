@@ -33,6 +33,10 @@ test.describe( 'Button appearance', () => {
 	} ) => {
 		await page.goto( ADMIN_URL );
 
+		// The label fields live in a collapsed accordion.
+		await page
+			.getByRole( 'button', { name: 'Custom button labels (optional)' } )
+			.click();
 		await page.getByLabel( 'Button icon' ).selectOption( 'pin' );
 		await page
 			.getByLabel( '“Add to wishlist” label' )

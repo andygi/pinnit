@@ -263,85 +263,102 @@ export function PinnitSettings( {
 					onChange={ ( value ) => update( 'button_icon', value ) }
 				/>
 
-				<p className="description">
-					{ __(
-						'Custom button labels. Leave a field empty to use Pinnit’s standard wording in the site’s current language — translations and string-translation plugins keep working.',
-						'pinnit'
-					) }
-				</p>
-				<TextControl
-					label={ __( '“Add to wishlist” label', 'pinnit' ) }
-					placeholder={ __( 'Add to wishlist', 'pinnit' ) }
-					value={ settings.button_labels?.add || '' }
-					onChange={ ( value ) => updateLabel( 'add', value ) }
-				/>
-				<TextControl
-					label={ __( '“Remove from wishlist” label', 'pinnit' ) }
-					placeholder={ __( 'Remove from wishlist', 'pinnit' ) }
-					value={ settings.button_labels?.remove || '' }
-					onChange={ ( value ) => updateLabel( 'remove', value ) }
-				/>
-				<TextControl
-					label={ __( '“Log in to use wishlists” label', 'pinnit' ) }
-					placeholder={ __( 'Log in to use wishlists.', 'pinnit' ) }
-					value={ settings.button_labels?.login || '' }
-					onChange={ ( value ) => updateLabel( 'login', value ) }
-				/>
-				<h4>{ __( 'List buttons', 'pinnit' ) }</h4>
-				<TextControl
-					label={ __( '“Retry” label', 'pinnit' ) }
-					placeholder={ __( 'Retry', 'pinnit' ) }
-					value={ settings.button_labels?.retry || '' }
-					onChange={ ( value ) => updateLabel( 'retry', value ) }
-				/>
-				<TextControl
-					label={ __( '“Remove” (list item) label', 'pinnit' ) }
-					placeholder={ __( 'Remove', 'pinnit' ) }
-					value={ settings.button_labels?.remove_item || '' }
-					onChange={ ( value ) =>
-						updateLabel( 'remove_item', value )
-					}
-				/>
-				<TextControl
-					label={ __( '“Clear list” label', 'pinnit' ) }
-					placeholder={ __( 'Clear list', 'pinnit' ) }
-					value={ settings.button_labels?.clear_list || '' }
-					onChange={ ( value ) => updateLabel( 'clear_list', value ) }
-				/>
-				<TextControl
-					label={ __( '“Previous” label', 'pinnit' ) }
-					placeholder={ __( 'Previous', 'pinnit' ) }
-					value={ settings.button_labels?.previous || '' }
-					onChange={ ( value ) => updateLabel( 'previous', value ) }
-				/>
-				<TextControl
-					label={ __( '“Next” label', 'pinnit' ) }
-					placeholder={ __( 'Next', 'pinnit' ) }
-					value={ settings.button_labels?.next || '' }
-					onChange={ ( value ) => updateLabel( 'next', value ) }
-				/>
-				<TextControl
-					label={ __( '“Copy link” label', 'pinnit' ) }
-					placeholder={ __( 'Copy link', 'pinnit' ) }
-					value={ settings.button_labels?.copy_link || '' }
-					onChange={ ( value ) => updateLabel( 'copy_link', value ) }
-				/>
-				<TextControl
-					label={ __( '“Disable sharing” label', 'pinnit' ) }
-					placeholder={ __( 'Disable sharing', 'pinnit' ) }
-					value={ settings.button_labels?.disable_sharing || '' }
-					onChange={ ( value ) =>
-						updateLabel( 'disable_sharing', value )
-					}
-				/>
-				<TextControl
-					label={ __( '“Create share link” label', 'pinnit' ) }
-					placeholder={ __( 'Create share link', 'pinnit' ) }
-					value={ settings.button_labels?.create_share || '' }
-					onChange={ ( value ) =>
-						updateLabel( 'create_share', value )
-					}
-				/>
+				<PanelBody
+					title={ __( 'Custom button labels (optional)', 'pinnit' ) }
+					initialOpen={ false }
+				>
+					<p className="description">
+						{ __(
+							'Custom button labels. Leave a field empty to use Pinnit’s standard wording in the site’s current language — translations and string-translation plugins keep working.',
+							'pinnit'
+						) }
+					</p>
+					<TextControl
+						label={ __( '“Add to wishlist” label', 'pinnit' ) }
+						placeholder={ __( 'Add to wishlist', 'pinnit' ) }
+						value={ settings.button_labels?.add || '' }
+						onChange={ ( value ) => updateLabel( 'add', value ) }
+					/>
+					<TextControl
+						label={ __( '“Remove from wishlist” label', 'pinnit' ) }
+						placeholder={ __( 'Remove from wishlist', 'pinnit' ) }
+						value={ settings.button_labels?.remove || '' }
+						onChange={ ( value ) => updateLabel( 'remove', value ) }
+					/>
+					<TextControl
+						label={ __(
+							'“Log in to use wishlists” label',
+							'pinnit'
+						) }
+						placeholder={ __(
+							'Log in to use wishlists.',
+							'pinnit'
+						) }
+						value={ settings.button_labels?.login || '' }
+						onChange={ ( value ) => updateLabel( 'login', value ) }
+					/>
+					<h4>{ __( 'List buttons', 'pinnit' ) }</h4>
+					<TextControl
+						label={ __( '“Retry” label', 'pinnit' ) }
+						placeholder={ __( 'Retry', 'pinnit' ) }
+						value={ settings.button_labels?.retry || '' }
+						onChange={ ( value ) => updateLabel( 'retry', value ) }
+					/>
+					<TextControl
+						label={ __( '“Remove” (list item) label', 'pinnit' ) }
+						placeholder={ __( 'Remove', 'pinnit' ) }
+						value={ settings.button_labels?.remove_item || '' }
+						onChange={ ( value ) =>
+							updateLabel( 'remove_item', value )
+						}
+					/>
+					<TextControl
+						label={ __( '“Clear list” label', 'pinnit' ) }
+						placeholder={ __( 'Clear list', 'pinnit' ) }
+						value={ settings.button_labels?.clear_list || '' }
+						onChange={ ( value ) =>
+							updateLabel( 'clear_list', value )
+						}
+					/>
+					<TextControl
+						label={ __( '“Previous” label', 'pinnit' ) }
+						placeholder={ __( 'Previous', 'pinnit' ) }
+						value={ settings.button_labels?.previous || '' }
+						onChange={ ( value ) =>
+							updateLabel( 'previous', value )
+						}
+					/>
+					<TextControl
+						label={ __( '“Next” label', 'pinnit' ) }
+						placeholder={ __( 'Next', 'pinnit' ) }
+						value={ settings.button_labels?.next || '' }
+						onChange={ ( value ) => updateLabel( 'next', value ) }
+					/>
+					<TextControl
+						label={ __( '“Copy link” label', 'pinnit' ) }
+						placeholder={ __( 'Copy link', 'pinnit' ) }
+						value={ settings.button_labels?.copy_link || '' }
+						onChange={ ( value ) =>
+							updateLabel( 'copy_link', value )
+						}
+					/>
+					<TextControl
+						label={ __( '“Disable sharing” label', 'pinnit' ) }
+						placeholder={ __( 'Disable sharing', 'pinnit' ) }
+						value={ settings.button_labels?.disable_sharing || '' }
+						onChange={ ( value ) =>
+							updateLabel( 'disable_sharing', value )
+						}
+					/>
+					<TextControl
+						label={ __( '“Create share link” label', 'pinnit' ) }
+						placeholder={ __( 'Create share link', 'pinnit' ) }
+						value={ settings.button_labels?.create_share || '' }
+						onChange={ ( value ) =>
+							updateLabel( 'create_share', value )
+						}
+					/>
+				</PanelBody>
 
 				<TextControl
 					label={ __( 'Button CSS classes (optional)', 'pinnit' ) }
