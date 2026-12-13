@@ -1,9 +1,9 @@
 <?php
 /**
  * Plugin Name: Pinnit
- * Plugin URI: https://github.com/andygi/pinnit
- * Description: Pinnit is a wishlist plugin. Pin posts and share read-only wishlists.
- * Version: 0.4.0
+ * Plugin URI: https://www.gekode.eu/pinnit
+ * Description: Pinnit is a wishlist plugin: visitors pin posts, keep a personal wishlist, and share it as a read-only link.
+ * Version: 1.0.0
  * Requires at least: 6.6
  * Requires PHP: 8.3
  * Author: AndyGi
@@ -22,7 +22,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 if ( ! defined( 'PINNIT_VERSION' ) ) {
-	define( 'PINNIT_VERSION', '0.4.0' );
+	define( 'PINNIT_VERSION', '1.0.0' );
 }
 
 if ( ! defined( 'PINNIT_FILE' ) ) {

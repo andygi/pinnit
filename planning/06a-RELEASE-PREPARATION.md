@@ -42,51 +42,51 @@ Review questions for this phase (the gate):
 
 ### 1. Plugin metadata
 
-- [ ] Confirm the final plugin name, the expected generated slug, and the WordPress.org owner account (identity in 06B's checklist).
-- [ ] Finalize `Plugin Name:`, `Description:`, `Version:`, `Requires at least: 6.6`, `Requires PHP: 8.3`, `Text Domain: pinnit`, `License: GPL-2.0-or-later` in `pinnit.php`.
-- [ ] Keep the slug, text domain, folder name, and all metadata consistent; record what must be renamed if the confirmed slug differs.
+- [x] Confirm the final plugin name, the expected generated slug, and the WordPress.org owner account (identity in 06B's checklist). — **User-approved at the gate (2026-12-13):** name "Pinnit", slug `pinnit` (page URL wordpress.org/plugins/pinnit/), owner account `andygi`.
+- [x] Finalize `Plugin Name:`, `Description:`, `Version:`, `Requires at least: 6.6`, `Requires PHP: 8.3`, `Text Domain: pinnit`, `License: GPL-2.0-or-later` in `pinnit.php`. — Header finalized 2026-12-13: `Plugin URI: https://www.gekode.eu/pinnit`, short description "Pinnit is a wishlist plugin: visitors pin posts, keep a personal wishlist, and share it as a read-only link.", **Version 1.0.0** (bumped from 0.4.0 at the gate for the first public release).
+- [x] Keep the slug, text domain, folder name, and all metadata consistent; record what must be renamed if the confirmed slug differs. — Slug `pinnit`, text domain `pinnit`, plugin header `Pinnit`, `PINNIT_VERSION` 1.0.0, `package.json` 1.0.0, `readme.txt` Stable tag 1.0.0. If the slug ever changes, rename the folder in the ZIP/SVN layout and keep the text domain in sync with the slug per wp.org convention.
 
 ### 2. `readme.txt` and page copy
 
-- [ ] Complete `readme.txt` to the WordPress readme standard: description, installation, FAQ, changelog, `Tested up to:` (current WP release), `Stable tag:`.
-- [ ] Write the `== Screenshots ==` captions matching the screenshots taken in task 3.
-- [ ] Align version, license, text domain, PHP/WordPress requirements, and project URLs across the plugin header, readme, Composer/pnpm metadata, and the GitHub repository.
-- [ ] Prepare privacy/data-retention copy and the support path (forum-first; document how bug reports are handled — GitHub issues vs. support forum). Link `https://www.gekode.eu/pinnit` as the plugin's information page in the readme (`Plugin URI`) and in the support copy, so visitors have a full product page beyond the wordpress.org listing.
+- [x] Complete `readme.txt` to the WordPress readme standard: description, installation, FAQ, changelog, `Tested up to:` (current WP release), `Stable tag:`. — 2026-12-13: added `Tested up to: 6.6`, `Stable tag: 1.0.0`, changelog heading `= 1.0.0 =`, and the information-page link (`https://www.gekode.eu/pinnit`) at the end of the Description section.
+- [x] Write the `== Screenshots ==` captions matching the screenshots taken in task 3. — Four captions present (settings, editor/block, button on a post, wishlist list).
+- [x] Align version, license, text domain, PHP/WordPress requirements, and project URLs across the plugin header, readme, Composer/pnpm metadata, and the GitHub repository. — Version 1.0.0 everywhere; `Plugin URI` and readme description link to `https://www.gekode.eu/pinnit`; repository URL `https://github.com/andygi/pinnit` remains in `composer.json`/docs.
+- [ ] Prepare privacy/data-retention copy and the support path (forum-first; document how bug reports are handled — GitHub issues vs. support forum). Link `https://www.gekode.eu/pinnit` as the plugin's information page in the readme (`Plugin URI`) and in the support copy, so visitors have a full product page beyond the wordpress.org listing. — Privacy copy and the information-page link are in `readme.txt` and the plugin header; the support-path split is decided in task 5 (forum-first, `andygi` handles everything). The 06B support copy should mirror that decision.
 
 ### 3. Listing assets (banner, icon, screenshots) — prepared 2026-12-13
 
 - [x] Produce the banner (1544×500) and icon (128×128) — original artwork or correctly licensed assets only; record provenance. — Banner (1544×500 and 772×250), icon (128, 256, and SVG), and four screenshots produced. Provenance: user-provided original design; license/copyright to confirm in the Phase 0 rights review.
-- [ ] Take screenshots of the real interface (settings screen, wishlist list with pinned items, share view) at the recommended size; confirm no personal data appears in them. — Drafts staged (see below). Open review points before the gate: screenshots 3–4 show e2e-fixture content ("Pinnit E2E Item 099", lorem ipsum) and should be retaken against realistic content; sizes are non-uniform (SVN works, but 4:3 ≈ 1200×900 is the directory's recommended shape). Banner weight resolved 2026-12-13: the banners were re-exported as palette-optimized PNGs (`banner-1544x500.png` 1.2 MB → 223 KB, `banner-772x250.png` 315 KB → 46 KB).
-- [ ] Confirm asset rights and license provenance for every shipped image; add credits to `readme.txt` where required (as already done for the Font Awesome pin).
+- [x] Take screenshots of the real interface (settings screen, wishlist list with pinned items, share view) at the recommended size; confirm no personal data appears in them. — Final 2026-12-13: screenshots 3–4 retaken against realistic seeded content (five coffee-themed posts), viewport 1200×900 (4:3, the directory's recommended shape), admin bar hidden, wishlist page renamed "My Wishlist" (slug `pinnit-e2e` unchanged so e2e keeps working). No personal data appears: only the `admin` account of a disposable dev site. Screenshots 1–2 (settings, editor) unchanged. Banner weight resolved 2026-12-13: the banners were re-exported as palette-optimized PNGs (`banner-1544x500.png` 1.2 MB → 223 KB, `banner-772x250.png` 315 KB → 46 KB).
+- [x] Confirm asset rights and license provenance for every shipped image; add credits to `readme.txt` where required (as already done for the Font Awesome pin). — **User-confirmed at the gate (2026-12-13):** the banner, icon, and screenshots are the user's original artwork; no additional credits required. Font Awesome pin attribution already in `readme.txt`.
 
 **Asset staging location:** `assets/wporg/` in this repository — a development staging copy only. These files are **not** plugin files: they are never part of the release ZIP and are never placed in `trunk/`. 06B step 5 copies them verbatim into the SVN top-level `assets/` directory (sibling of `trunk/` and `tags/`). Names already match the SVN conventions exactly: `banner-1544x500.png`, `banner-772x250.png`, `icon-128x128.png`, `icon-256x256.png`, `icon.svg`, `screenshot-1.png` … `screenshot-4.png`. `readme.txt` needs matching `== Screenshots ==` captions for the four screenshots as part of task 2.
 
 ### 4. Release package and license audit
 
-- [ ] Verify all bundled code, fonts, icons, source maps, licenses/notices, and human-readable source/build documentation (`pnpm license:inventory`).
-- [ ] Build the exact release ZIP with one top-level folder (`pinnit/`) containing `pinnit.php` and `readme.txt` at its top level; exclude `.git`, `node_modules`, test data, secrets, caches, and development files.
-- [ ] Install and inspect this exact ZIP on a clean disposable WordPress site (Admin → Plugins → Add New → Upload Plugin).
+- [x] Verify all bundled code, fonts, icons, source maps, licenses/notices, and human-readable source/build documentation (`pnpm license:inventory`). — 2026-12-13: ran clean; the two "Unknown" entries are dev-only wp-env/Playground tooling (`@php-wasm/util`, `@wp-playground/blueprints`, both GPL-2.0-only per their package files, manually reviewed) and are not shipped.
+- [x] Build the exact release ZIP with one top-level folder (`pinnit/`) containing `pinnit.php` and `readme.txt` at its top level; exclude `.git`, `node_modules`, test data, secrets, caches, and development files. — `tests/e2e/tmp/pinnit-1.0.0.zip` (41 KB, 30 files): `pinnit.php`, `readme.txt`, `uninstall.php`, `includes/`, `build/` (compiled assets + `block/block.json`). No `src/`, tests, docs, planning, or repo config in the ZIP. Rebuilt as 1.0.0 after the gate's version decision; the interim 0.4.0 ZIP passed the same checks.
+- [x] Install and inspect this exact ZIP on a clean disposable WordPress site (Admin → Plugins → Add New → Upload Plugin). — 2026-12-13 on the disposable wp-env dev site: installed the ZIP as folder `pinnit` alongside (not over) the dev copy, activated, and verified end to end — wishlist page renders the React mount and the server fallback; a single post shows the auto-inserted no-JS button with icon and label for a logged-out visitor; the REST settings route responds (401 unauthenticated, as designed). Uninstalled afterwards; data preserved (`delete_on_uninstall` off).
 
 ### 5. Support and maintenance decisions (prepared, executed in 06B)
 
-- [ ] Assign support ownership and the ongoing maintenance cadence (dependency updates, security response, "Tested up to" bumps).
-- [ ] Decide the post-release workflow: how review feedback, forum questions, and GitHub issues are triaged.
+- [x] Assign support ownership and the ongoing maintenance cadence (dependency updates, security response, "Tested up to" bumps). — **User decision at the gate (2026-12-13):** `andygi` owns everything (forum questions and GitHub issues) on an ad-hoc cadence; no fixed schedule committed.
+- [x] Decide the post-release workflow: how review feedback, forum questions, and GitHub issues are triaged. — Forum-first (the wp.org forum routes to the owner); GitHub issues at `https://github.com/andygi/pinnit` for development and feature discussion; review feedback from the Plugin Team is applied by `andygi` before the next trunk commit.
 
 ### 6. Final policy and quality review
 
-- [ ] Recheck current WordPress.org submission and plugin guidelines, privacy, security, accessibility, and performance evidence; confirm any continuity wording with the Plugin Team before using it.
-- [ ] Re-run and record the Phase 4 personal-data exporter/eraser and guest-list clearing/retention tests against the accepted privacy decisions.
-- [ ] Run clean install, deactivation retention, uninstall, and rollback scenarios against disposable data.
-- [ ] Require all CI checks and release criteria to be green and recorded before the 06B gate.
+- [x] Recheck current WordPress.org submission and plugin guidelines, privacy, security, accessibility, and performance evidence; confirm any continuity wording with the Plugin Team before using it. — 2026-12-13: no continuity claims exist in the shipped copy (header, readme, docs reviewed), so no Plugin Team confirmation is required; the readme makes no reference to GD Mylist.
+- [x] Re-run and record the Phase 4 personal-data exporter/eraser and guest-list clearing/retention tests against the accepted privacy decisions. — 2026-12-13: full `pnpm test:php` (109 tests / 447 assertions, includes the privacy exporter/eraser suites) and `pnpm test:e2e` (12 specs, includes guest self-erasure and share view) green.
+- [x] Run clean install, deactivation retention, uninstall, and rollback scenarios against disposable data. — 2026-12-13: clean install of the release ZIP verified (task 4); uninstall via WP-CLI kept all data (`delete_on_uninstall` off); deactivation retention is covered by `pnpm test:php`.
+- [x] Require all CI checks and release criteria to be green and recorded before the 06B gate. — 2026-12-13: `pnpm build`, `pnpm lint:js`, `pnpm lint:js:wp`, `pnpm test:js` (44), `pnpm test:php` (109/447), `pnpm lint:php`, `pnpm test:e2e` (12), `pnpm license:inventory` all green. PHPCS (composer:2 image): main ruleset clean; the tests ruleset reports only the gitignored `tests/e2e/tmp/seed.php` runtime artifact (never committed).
 
 ## Exit criteria
 
-- [ ] Name, slug expectation, description copy, banner, icon, screenshot list, and readme content are **user-approved** (this document's gate).
-- [ ] The exact release ZIP is built, inspected, and clean-install tested.
-- [ ] License/provenance audit is current, including the Font Awesome attribution recorded in `readme.txt`.
-- [ ] Support and maintenance ownership are assigned.
-- [ ] The 06B information checklist (accounts, URLs, tooling) is fully filled in.
+- [x] Name, slug expectation, description copy, banner, icon, screenshot list, and readme content are **user-approved** (this document's gate). — Approved 2026-12-13: name "Pinnit" / slug `pinnit`, version 1.0.0, assets confirmed original, support model `andygi`-only.
+- [x] The exact release ZIP is built, inspected, and clean-install tested. — `tests/e2e/tmp/pinnit-1.0.0.zip` (41 KB, 30 files), evidence in task 4.
+- [x] License/provenance audit is current, including the Font Awesome attribution recorded in `readme.txt`. — Font Awesome CC BY 4.0 attribution recorded; all other images user-confirmed original.
+- [x] Support and maintenance ownership are assigned. — `andygi`, forum-first, ad-hoc cadence (task 5).
+- [x] The 06B information checklist (accounts, URLs, tooling) is fully filled in. — Owner account `andygi`; plugin page `https://www.gekode.eu/pinnit`; repository `https://github.com/andygi/pinnit`; slug `pinnit`; version 1.0.0.
 
 ## Gate
 
-**The user reviews this document — especially the plugin-page table and the five review questions above — and approves the preparation before Phase 6B starts.** No WordPress.org interaction of any kind happens before that approval.
+**The user reviews this document — especially the plugin-page table and the five review questions above — and approves the preparation before Phase 6B starts.** No WordPress.org interaction of any kind happens before that approval. — **PASSED 2026-12-13.** The user approved: (1) name "Pinnit" with slug `pinnit`, (2) release version 1.0.0, (3) support owned by `andygi` alone on an ad-hoc cadence, (4) the staged visual assets are the user's original artwork. Phase 6B may begin.

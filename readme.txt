@@ -3,7 +3,8 @@ Contributors: andygi
 Tags: wishlist, favorites, bookmark
 Requires at least: 6.6
 Requires PHP: 8.3
-Stable tag: 0.1.0
+Tested up to: 6.6
+Stable tag: 1.0.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -23,6 +24,8 @@ Pinnit lets your visitors save and revisit the content they care about:
 * `pinnit_button` / `pinnit_list` theme action hooks for theme integrations.
 * Works without JavaScript: server-rendered button and list fallbacks.
 * Privacy-friendly: server-side ownership, personal-data export/erase for members, guest self-erasure, and no external services.
+
+More information, documentation, and updates: https://www.gekode.eu/pinnit
 
 == Installation ==
 
@@ -69,5 +72,5 @@ The optional pin (thumbtack) button icon is from Font Awesome Free 7.3.1 (https:
 
 == Changelog ==
 
-= 0.1.0 =
+= 1.0.0 =
 * Initial release: pin button and wishlist list (block, shortcodes, theme hooks), automatic button insertion, guest wishlists, read-only share links, configurable content types and button classes, personal-data export/erase, and a no-JavaScript fallback for every component.
