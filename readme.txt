@@ -52,6 +52,13 @@ Add your theme's button CSS class in Settings → Pinnit → Button appearance. 
 
 Deactivating keeps all data. Uninstalling keeps it too, unless "Delete all data on uninstall" is enabled in the settings.
 
+== Screenshots ==
+
+1. Settings → Pinnit: set up wishlists in three steps — content types, guest access, sharing, and button styling.
+2. Add the Pinnit Wishlist block in the editor, with the shortcodes `[pinnit_button]` and `[pinnit_list]` as alternatives.
+3. The "Add to wishlist" button on a single post, matching the theme's styles.
+4. The wishlist list: remove items, clear the list, and paginate.
+
 == Privacy ==
 
 Wishlists are stored in your own WordPress database; nothing is sent to external services. Logged-in users' lists can be exported or erased with the standard WordPress personal-data tools. Guest lists are anonymous, browser-bound, expire after 30 days, and can be erased by the visitor with the "Clear list" control.

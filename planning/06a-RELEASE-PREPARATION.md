@@ -53,11 +53,13 @@ Review questions for this phase (the gate):
 - [ ] Align version, license, text domain, PHP/WordPress requirements, and project URLs across the plugin header, readme, Composer/pnpm metadata, and the GitHub repository.
 - [ ] Prepare privacy/data-retention copy and the support path (forum-first; document how bug reports are handled — GitHub issues vs. support forum). Link `https://www.gekode.eu/pinnit` as the plugin's information page in the readme (`Plugin URI`) and in the support copy, so visitors have a full product page beyond the wordpress.org listing.
 
-### 3. Listing assets (banner, icon, screenshots)
+### 3. Listing assets (banner, icon, screenshots) — prepared 2026-12-13
 
-- [ ] Produce the banner (1544×500) and icon (128×128) — original artwork or correctly licensed assets only; record provenance.
-- [ ] Take screenshots of the real interface (settings screen, wishlist list with pinned items, share view) at the recommended size; confirm no personal data appears in them.
+- [x] Produce the banner (1544×500) and icon (128×128) — original artwork or correctly licensed assets only; record provenance. — Banner (1544×500 and 772×250), icon (128, 256, and SVG), and four screenshots produced. Provenance: user-provided original design; license/copyright to confirm in the Phase 0 rights review.
+- [ ] Take screenshots of the real interface (settings screen, wishlist list with pinned items, share view) at the recommended size; confirm no personal data appears in them. — Drafts staged (see below). Open review points before the gate: screenshots 3–4 show e2e-fixture content ("Pinnit E2E Item 099", lorem ipsum) and should be retaken against realistic content; sizes are non-uniform (SVN works, but 4:3 ≈ 1200×900 is the directory's recommended shape); `banner-1544x500.png` is 1.2 MB — compress before committing to SVN.
 - [ ] Confirm asset rights and license provenance for every shipped image; add credits to `readme.txt` where required (as already done for the Font Awesome pin).
+
+**Asset staging location:** `assets/wporg/` in this repository — a development staging copy only. These files are **not** plugin files: they are never part of the release ZIP and are never placed in `trunk/`. 06B step 5 copies them verbatim into the SVN top-level `assets/` directory (sibling of `trunk/` and `tags/`). Names already match the SVN conventions exactly: `banner-1544x500.png`, `banner-772x250.png`, `icon-128x128.png`, `icon-256x256.png`, `icon.svg`, `screenshot-1.png` … `screenshot-4.png`. `readme.txt` needs matching `== Screenshots ==` captions for the four screenshots as part of task 2.
 
 ### 4. Release package and license audit
 
