@@ -497,7 +497,7 @@ final class REST_Controller {
 			),
 			'button_icon'         => array(
 				'type' => 'string',
-				'enum' => array( 'heart', 'pin' ),
+				'enum' => array( 'heart', 'pin', 'none' ),
 			),
 			'button_labels'       => array(
 				'type'                 => 'object',

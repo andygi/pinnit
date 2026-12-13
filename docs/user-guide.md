@@ -97,7 +97,7 @@ If your theme doesn't style the button the way you want — or you use a classic
 
 You can also change what the buttons look like and say:
 
-- **Button icon**: choose the heart (default) or the pin. The icon fills in when an item is pinned.
+- **Button icon**: choose the heart (default), the pin, or **No icon** for a text-only button. The heart and pin fill in when an item is pinned.
 - **Button labels**: replace the wording of any button — "Add to wishlist", "Remove", "Clear list", and the others. Leave a field empty to keep Pinnit's standard wording in your site's language; translations keep working. This is also how you translate or reword the buttons for a specific audience.
 
 For finer control, a developer can target the classes Pinnit always keeps: `pinnit-button` (plus `is-pinned` when an item is pinned). Invalid input is removed automatically on save; Pinnit's own classes can never be removed by accident.

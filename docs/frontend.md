@@ -45,7 +45,7 @@ Site owners can add extra classes through the **Button CSS classes** setting (Se
 
 ## Icon and labels
 
-- **Icon** (`button_icon` setting, Settings → Pinnit → Button appearance): `heart` (default) or `pin`. Both are inline SVGs rendered by the same component on the fallback and the React path; the pin path is Font Awesome Free 7.3.1 (thumbtack, solid), © Fonticons, Inc., CC BY 4.0 — attributed in `readme.txt`. The icon fills (`currentColor`) when the item is pinned.
+- **Icon** (`button_icon` setting, Settings → Pinnit → Button appearance): `heart` (default), `pin`, or `none` (text-only button). `heart` and `pin` are inline SVGs rendered by the same component on the fallback and the React path; the pin path is Font Awesome Free 7.3.1 (thumbtack, solid), © Fonticons, Inc., CC BY 4.0 — attributed in `readme.txt`. The icon fills (`currentColor`) when the item is pinned. `none` renders no icon on either path — the fallback emits no `<svg>` and the React button renders the label only.
 - **Labels** (`button_labels` setting): per-button custom text for every Pinnit button — `add`, `remove`, `login` on the pin button; `retry`, `remove_item`, `clear_list`, `previous`, `next` on the list; `copy_link`, `disable_sharing`, `create_share` in the share box. Empty values mean "use Pinnit's translated string", so `__()` translations and string-translation plugins keep working without duplication. Values are sanitized to plain text server-side; the REST schema accepts only the known keys. Labels ride along on the mount props (`labels`), so the React components and the server fallbacks always render the same text.
 
 ## Sharing

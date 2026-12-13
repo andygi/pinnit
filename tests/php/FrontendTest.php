@@ -194,6 +194,11 @@ class FrontendTest extends TestCase {
 		$pin = Frontend::render_button( $post_id );
 		$this->assertStringContainsString( 'viewBox="0 0 640 640"', $pin, 'The pin icon renders in the fallback.' );
 		$this->assertSame( 'pin', $this->mount_props( $pin )['icon'] );
+
+		Settings::save( array( 'button_icon' => 'none' ) );
+		$none = Frontend::render_button( $post_id );
+		$this->assertStringNotContainsString( 'pinnit-button__icon', $none, 'The none choice renders no icon in the fallback.' );
+		$this->assertSame( 'none', $this->mount_props( $none )['icon'] );
 	}
 
 	/**

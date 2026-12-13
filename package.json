@@ -26,6 +26,7 @@
   },
   "scripts": {
     "env:start": "wp-env start",
+    "dev": "pnpm build && wp-env start",
     "env:status": "wp-env status",
     "env:stop": "wp-env stop",
     "baseline": "node scripts/phase-0-baseline.mjs",

@@ -70,7 +70,7 @@ function PinIcon( { filled } ) {
  * @param {string}                                props.initialState  `pinned` or `none`.
  * @param {boolean}                               props.loginRequired Guest lists are disabled and the viewer is logged out.
  * @param {string}                                props.buttonClasses Extra space-separated CSS classes from the button class setting.
- * @param {string}                                props.icon          `heart` (default) or `pin`.
+ * @param {string}                                props.icon          `heart` (default), `pin`, or `none` (no icon).
  * @param {Object}                                props.labels        Custom button labels; empty values fall back to translations.
  * @param {string}                                props.restNamespace REST namespace.
  * @param {( config: Object ) => Promise<Object>} props.api           Fetch function (overridable for tests).
@@ -143,7 +143,12 @@ export function PinnitButton( {
 		labels && typeof labels.login === 'string' && labels.login
 			? labels.login
 			: __( 'Log in to use wishlists.', 'pinnit' );
-	const Icon = 'pin' === icon ? PinIcon : HeartIcon;
+	let Icon = HeartIcon;
+	if ( 'pin' === icon ) {
+		Icon = PinIcon;
+	} else if ( 'none' === icon ) {
+		Icon = null;
+	}
 
 	if ( loginRequired ) {
 		return (
@@ -171,7 +176,7 @@ export function PinnitButton( {
 				disabled={ busy }
 				onClick={ toggle }
 			>
-				<Icon filled={ pinned } />
+				{ Icon && <Icon filled={ pinned } /> }
 				<span className="pinnit-button__label">
 					{ pinned ? labelRemove : labelAdd }
 				</span>

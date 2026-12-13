@@ -176,10 +176,17 @@ final class Settings {
 	 * Keep only the known icon choices.
 	 *
 	 * @param mixed $value Raw value.
-	 * @return string `heart` or `pin`.
+	 * @return string `heart`, `pin`, or `none`.
 	 */
 	private static function sanitize_icon( $value ): string {
-		return 'pin' === $value ? 'pin' : 'heart';
+		if ( 'pin' === $value ) {
+			return 'pin';
+		}
+		if ( 'none' === $value ) {
+			return 'none';
+		}
+
+		return 'heart';
 	}
 
 	/**

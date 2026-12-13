@@ -248,4 +248,13 @@ describe( 'PinnitSettings button appearance', () => {
 		} );
 		expect( screen.getByLabelText( 'Button icon' ).value ).toBe( 'pin' );
 	} );
+
+	it( 'offers the no-icon choice', () => {
+		renderApp();
+		const select = screen.getByLabelText( 'Button icon' );
+		const options = Array.from( select.options ).map(
+			( option ) => option.value
+		);
+		expect( options ).toContain( 'none' );
+	} );
 } );

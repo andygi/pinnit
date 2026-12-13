@@ -33,6 +33,12 @@ The project pins `@wordpress/env` and configures a disposable WordPress 6.6.2 / 
 
 ```sh
 pnpm install --frozen-lockfile
+pnpm dev
+```
+
+`pnpm dev` builds the production assets and starts (or reuses) the wp-env containers in one step, printing the site URLs (dev site at `http://localhost:8888`, test site at `http://localhost:8889`). The equivalent step-by-step commands are:
+
+```sh
 pnpm env:start
 pnpm env:status
 ```

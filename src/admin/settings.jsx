@@ -242,7 +242,7 @@ export function PinnitSettings( {
 				<SelectControl
 					label={ __( 'Button icon', 'pinnit' ) }
 					help={ __(
-						'Icon shown on the pin/unpin button. The heart is filled when an item is pinned; the pin works the same way.',
+						'Icon shown on the pin/unpin button. The heart is filled when an item is pinned; the pin works the same way. Choose “No icon” for a text-only button.',
 						'pinnit'
 					) }
 					value={ settings.button_icon || 'heart' }
@@ -254,6 +254,10 @@ export function PinnitSettings( {
 						{
 							value: 'pin',
 							label: __( 'Pin (thumbtack)', 'pinnit' ),
+						},
+						{
+							value: 'none',
+							label: __( 'No icon', 'pinnit' ),
 						},
 					] }
 					onChange={ ( value ) => update( 'button_icon', value ) }

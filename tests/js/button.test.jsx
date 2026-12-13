@@ -230,6 +230,22 @@ describe( 'PinnitButton icon and labels', () => {
 		).toBe( '0 0 640 640' );
 	} );
 
+	it( 'renders no icon when icon is none', () => {
+		const { container } = render(
+			<PinnitButton
+				itemId={ 12 }
+				initialState="none"
+				icon="none"
+				api={ vi.fn() }
+			/>
+		);
+
+		expect( container.querySelector( 'svg' ) ).toBe( null );
+		expect(
+			screen.getByRole( 'button', { name: 'Add to wishlist' } )
+		).toBeTruthy();
+	} );
+
 	it( 'uses custom labels and falls back to translations when empty', () => {
 		const { unmount } = render(
 			<PinnitButton

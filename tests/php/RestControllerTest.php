@@ -409,7 +409,16 @@ class RestControllerTest extends TestCase {
 			array(),
 			wp_json_encode( array( 'button_icon' => 'star' ) )
 		);
-		$this->assertSame( 400, $bad_icon->get_status(), 'Only heart/pin are valid icon choices.' );
+		$this->assertSame( 400, $bad_icon->get_status(), 'Only heart/pin/none are valid icon choices.' );
+
+		$no_icon = $this->dispatch(
+			'POST',
+			'/pinnit/v1/settings',
+			array(),
+			wp_json_encode( array( 'button_icon' => 'none' ) )
+		);
+		$this->assertSame( 200, $no_icon->get_status(), 'The none choice (text-only button) is a valid icon setting.' );
+		$this->assertSame( 'none', $no_icon->get_data()['button_icon'] );
 
 		$bad_labels = $this->dispatch(
 			'POST',

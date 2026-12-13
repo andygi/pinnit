@@ -75,3 +75,10 @@ The icon-license decision (attribution vs. original artwork) and the label-scope
 - Button-class coverage audit completed against the full button inventory in item 3. Two gaps found and fixed: `.pinnit-share__create` (Create share link) had no inline-button styling and now shares the copy/revoke group; `.pinnit-button-fallback` (no-JS server fallback) now shares the base rule with `.pinnit-button` so both render paths are visually identical, and `.pinnit-list-fallback` uses the item-row mixin to match the React list. This closes the "identically on every render path" claim for the no-JS path.
 - Evidence: `pnpm build`, `pnpm lint:js`, `pnpm test:js` (42), `pnpm test:php` (109/441), `pnpm license:inventory`, `pnpm test:e2e` (12) all green; no-JS fallback page visually verified. Committed as `d7bb6bb`.
 
+## Post-phase maintenance (2026-12-13, user-requested)
+
+- Added a third `button_icon` choice, `none` ("No icon" in the admin select), for a text-only pin/unpin button. `Settings::sanitize_icon()` whitelists `none`, the REST settings enum is now `heart`/`pin`/`none`, and both render paths honor it: `Frontend::icon_svg()` returns empty markup for the server fallback and the React button renders the label without an `<svg>` (`button.jsx`). Unknown values still fall back to `heart`.
+- Tests extended: `SettingsTest` (icon whitelist accepts `none`), `FrontendTest` (fallback emits no icon markup and the mount prop carries `none`), `RestControllerTest` (`none` roundtrips over REST), `button.test.jsx` (no `<svg>` and label-only button with `icon="none"`), `settings.test.jsx` (the select offers the `none` option).
+- Docs updated: `docs/frontend.md` (Icon and labels), `docs/user-guide.md` section 7, `readme.txt` description.
+- Evidence: `pnpm build` compiled successfully; `pnpm lint:js` / `pnpm lint:js:wp` clean; `pnpm test:js` 44 tests passed; `pnpm test:php` 109 tests / 447 assertions OK (WP 6.6.2 / PHP 8.3 / MariaDB 10.11 in wp-env); `pnpm lint:php` no syntax errors; PHPCS main ruleset clean (tests ruleset reports only the gitignored `tests/e2e/tmp/seed.php` runtime artifact); `pnpm test:e2e` 12 tests passed.
+

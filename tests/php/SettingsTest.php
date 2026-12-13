@@ -101,6 +101,9 @@ class SettingsTest extends TestCase {
 		$pin = Settings::sanitize( array( 'button_icon' => 'pin' ) );
 		$this->assertSame( 'pin', $pin['button_icon'] );
 
+		$none = Settings::sanitize( array( 'button_icon' => 'none' ) );
+		$this->assertSame( 'none', $none['button_icon'] );
+
 		$junk = Settings::sanitize( array( 'button_icon' => 'star' ) );
 		$this->assertSame( 'heart', $junk['button_icon'], 'Unknown icon choices fall back to the heart.' );
 
