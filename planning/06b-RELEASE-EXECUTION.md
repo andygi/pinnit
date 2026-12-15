@@ -10,21 +10,23 @@ Collect everything in one place before touching WordPress.org. **Store actual cr
 
 | # | Item | Value / where it lives | Notes |
 |---|---|---|---|
-| 1 | WordPress.org username | _<fill in>_ | The account that will own and manage the listing. Cannot easily be changed later — confirm before submitting. |
+| 1 | WordPress.org username | `andygi` | The account that will own and manage the listing. Cannot easily be changed later — confirm before submitting. |
 | 2 | WordPress.org account email | _<fill in>_ | Working address; approval and SVN instructions arrive here. |
 | 3 | WordPress.org password (web/forums) | _password manager_ | Normal WordPress.org login. |
 | 4 | SVN password | _password manager, created after approval_ | Set separately in WordPress.org account settings once the plugin is approved; used only for `svn` commits. |
-| 5 | Approved plugin slug | _expected: `pinnit`; confirm at submission_ | Generated from `Plugin Name` and shown on the submission screen; one-time change possible before review begins. |
-| 6 | Plugin directory page URL (after approval) | `https://wordpress.org/plugins/<slug>/` | Becomes live at the first SVN code commit. |
-| 7 | WordPress.org profile URL | `https://profiles.wordpress.org/<username>/` | Shows the listing once published. |
-| 8 | SVN repository URL (after approval) | `https://plugins.svn.wordpress.org/<slug>/` | Emailed with approval; used for the checkout in step 4. |
+| 5 | Approved plugin slug | `pinnit` (confirmed at the 6A gate) | Generated from `Plugin Name` and shown on the submission screen; one-time change possible before review begins. |
+| 6 | Plugin directory page URL (after approval) | `https://wordpress.org/plugins/pinnit/` | **Assigned at submission (2026-12-15)**; non-operational until review approval. Becomes live at the first SVN code commit. |
+| 7 | WordPress.org profile URL | `https://profiles.wordpress.org/andygi/` | Shows the listing once published. |
+| 8 | SVN repository URL (after approval) | `https://plugins.svn.wordpress.org/pinnit/` | Emailed with approval; used for the checkout in step 4. |
 | 9 | Submission URL | `https://wordpress.org/plugins/developers/add/` | Official Add Plugin page. |
 | 10 | GitHub repository URL | `https://github.com/andygi/pinnit` | Development source of truth; stays the canonical repo. |
-| 11 | Release ZIP path (local) | _<fill in — e.g. `~/Desktop/pinnit-1.0.0.zip`>_ | The exact, clean-install-tested ZIP from 6A task 4. |
-| 12 | SVN checkout path (local) | _<fill in — e.g. `~/lavori/github/pinnit/pinnit-wporg`>_ | Separate from the Git checkout; used only for releases. |
-| 13 | Release version number | _<fill in — e.g. `1.0.0`>_ | Must match the plugin header `Version:` and `Stable tag:`. |
-| 14 | Support owner (who answers the forum) | _<fill in>_ | Assigned in 6A task 5. |
-| 15 | Tooling check | `svn --version`, `pnpm --version`, `docker info` | SVN client installed; pnpm and Docker working. |
+| 11 | Release ZIP path (local) | `/Users/test/lavori/github/pinnit/pinnit-1.0.0.zip` (sha1 `954eb886…`) | Clean-install-tested; rebuilt 2026-12-15 with the Plugin Check fixes and the standalone-uninstall fix (see task 2 notes). **Re-upload this ZIP to the submission page before review begins** — the originally submitted ZIP predates these fixes. |
+| 12 | SVN checkout path (local) | `/Users/test/lavori/github/pinnit/pinnit-wporg` | Separate from the Git checkout; used only for releases. |
+| 13 | Release version number | `1.0.0` | Must match the plugin header `Version:` and `Stable tag:`. |
+| 14 | Support owner (who answers the forum) | `andygi` (alone, ad-hoc cadence — 6A task 5) | Assigned in 6A task 5. |
+| 15 | Tooling check | 2026-12-15: svn 1.14.0, pnpm 12.21.0, Docker 29.10.1 — all working | SVN client installed; pnpm and Docker working. |
+
+**Pre-flight execution note (2026-12-15, step 1 complete except credential rows).** The 6A-tested ZIP predated the `Tested up to: 7.2` / `woocommerce` tag readme changes, so per the runbook it was rebuilt from the clean tree at `48dae03` and the clean-install test was repeated end to end on the wp-env dev site: installed as folder `pinnit`, activated, wishlist page and auto-inserted no-JS button verified logged-out, uninstalled with data preserved. (The first smoke check after the WordPress 7.2 upgrade briefly showed no auto-inserted button — leftover dev-site state from an e2e settings test that timed out mid-run, not a plugin issue; restoring `auto_insert_button` fixed it. Note for later: an interrupted e2e run can leave dev-site settings mutated.)
 
 ## Prerequisites
 
@@ -58,8 +60,18 @@ Collect everything in one place before touching WordPress.org. **Store actual cr
 
 ## Tasks
 
-- [ ] Checklist filled in; credentials stored in a password manager.
-- [ ] ZIP submitted; slug confirmed; review feedback answered on the same submission.
+- [ ] Checklist filled in; credentials stored in a password manager. — All locally-fillable rows are filled (2026-12-15); rows 2–4 (account email, passwords) are yours to store in a password manager; step 1 pre-flight otherwise complete.
+- [ ] ZIP submitted; slug confirmed; review feedback answered on the same submission. — **Submitted 2026-12-15; Plugin Directory Team acknowledgment received.** Slug/permalink assigned as expected: `https://wordpress.org/plugins/pinnit/` (URL non-operational until review approval; slug can still change once after human review, and cannot change after approval — it matches row 5, so no action needed). Review timing: queue length and estimates are shown on the Plugin Submission page; no exact date is given. Points from the acknowledgment email to act on / remember:
+  - **Plugin Check:** the team encourages running the Plugin Check plugin before/at review. **Run 2026-12-15** (`wp plugin check pinnit` on the release ZIP installed under its real slug): **0 errors, 25 warnings** — all warnings are direct-database-call notices inherent to Pinnit's custom tables (`DirectQuery`, `NoCaching`, one `SchemaChange` for `dbDelta` table creation). Note: checking the dev checkout named `pinnit-repo` produces 72 false-positive `TextDomainMismatch` errors because Plugin Check infers the expected text domain from the folder name; always check the plugin installed as `pinnit`. Two actionable findings were fixed (see below).
+  - **Fixes applied after the Plugin Check run (uncommitted in Git yet):**
+    1. Removed the `Domain Path: /languages` header — the ZIP ships no `languages/` folder and wp.org hosts the translations (`plugin_header_nonexistent_domain_path`).
+    2. Removed `load_plugin_textdomain()` and its `init` hook (`class-plugin.php`) — redundant for directory-hosted plugins since WP 4.6 (`DiscouragedFunctions.load_plugin_textdomainFound`). `wp_set_script_translations()` calls keep their `languages` path argument, which is harmless.
+    3. **Standalone-uninstall fatal (found via Plugin Check session):** `uninstall.php` autoloads `Settings`/`Schema` through the autoloader, which reads `PINNIT_PATH` — a constant defined only in `pinnit.php`, which is NOT loaded during uninstall. Every earlier uninstall in this session had succeeded only by accident: the dev copy `pinnit-repo` was still active in the same CLI process and defined the constant first. A real "delete plugin" on an inactive plugin fataled (data untouched by default, but the fatal would surface in review and breaks "Delete all data on uninstall"). Fixed in `uninstall.php` by defining `PINNIT_PATH` (guarded) before requiring the autoloader; verified end to end: install ZIP with dev copy deactivated → `wp plugin uninstall pinnit` succeeds cleanly. `pnpm test:php` (109/447) and `pnpm test:e2e` (12) re-run green after the fixes.
+  - **Action for the user: re-upload `/Users/test/lavori/github/pinnit/pinnit-1.0.0.zip` via the Plugin Submission page** (allowed any time before the review begins) so the reviewer sees the fixed build; commit and push the Git changes first.
+  - **Email deliverability:** the account email must stay operational, without autoresponders, and must not mark team emails as spam — add `plugins@wordpress.org` to the address book / allowlist (especially if using a forwarder, alias, or group list).
+  - **Updating the submission:** a new ZIP can be uploaded via the Plugin Submission page before the review begins; any questions go as replies to the same email thread — never a duplicate submission.
+  - Reviews are in English only; if no questions, do not reply to the acknowledgment email.
+  - Official channels: guidelines https://developer.wordpress.org/plugins/wordpress-org/detailed-plugin-guidelines/ , FAQ https://developer.wordpress.org/plugins/wordpress-org/plugin-developer-faq/ , team blog https://make.wordpress.org/plugins/ .
 - [ ] SVN checkout, trunk staging, top-level `assets/`, version tag created and committed.
 - [ ] Publication verified end to end (page, download, clean install, support forum).
 - [ ] Release/versioning and maintenance cadence documented.

@@ -7,9 +7,6 @@
 
 namespace Pinnit;
 
-use function add_action;
-use function load_plugin_textdomain;
-
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
@@ -45,8 +42,6 @@ final class Plugin {
 	 * @return void
 	 */
 	public function register() {
-		add_action( 'init', array( $this, 'load_textdomain' ) );
-
 		( new Schema() )->register();
 		( new Settings() )->register();
 		( new Identity() )->register();
@@ -56,18 +51,5 @@ final class Plugin {
 		( new Shortcodes() )->register();
 		( new Block() )->register();
 		( new Privacy() )->register();
-	}
-
-	/**
-	 * Load plugin translations.
-	 *
-	 * @return void
-	 */
-	public function load_textdomain() {
-		load_plugin_textdomain(
-			'pinnit',
-			false,
-			dirname( plugin_basename( PINNIT_FILE ) ) . '/languages'
-		);
 	}
 }
