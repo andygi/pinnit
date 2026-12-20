@@ -4,6 +4,8 @@ First half of Phase 6. **This document is a review gate: the user checks and app
 
 Ordered after Phase 5B. The other half is [06B — Release execution](06b-RELEASE-EXECUTION.md).
 
+> **Correction (2026-12-20):** the WordPress.org owner account is **gekode**, not `andygi` as recorded at the gate below — the submission ZIP was uploaded under the gekode account and the Plugin Team review runs under it. Support ownership of the wp.org forum follows the account (gekode); GitHub issues stay with the `andygi/pinnit` repository. The review also requires readme copy changes (see [06B review round 1](06b-RELEASE-EXECUTION.md#review-rounds-1--autoprereview-received-2026-12-20)); the copy approved at this gate is superseded where those changes touch it.
+
 ## Objective
 
 Have everything the WordPress.org listing needs prepared and user-approved, with particular care on the **public plugin page**: the page that becomes visible on wordpress.org and is the first thing every potential user sees.
