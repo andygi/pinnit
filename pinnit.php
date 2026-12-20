@@ -44,7 +44,18 @@ require_once PINNIT_PATH . 'includes/autoloader.php';
 
 register_activation_hook(
 	__FILE__,
-	static function (): void {
+	static function ( $network_wide ): void {
+		// v1 targets single-site installations: on multisite, stop a network
+		// activation here with an explanation. The hook fires before WordPress
+		// adds the plugin to the active list, so wp_die leaves it deactivated.
+		if ( $network_wide && is_multisite() ) {
+			wp_die(
+				esc_html__( 'Pinnit v1 supports single-site WordPress installations only. Network activation on multisite is not supported, so Pinnit was not activated. If you use multisite, activate Pinnit on each site individually instead.', 'pinnit' ),
+				esc_html__( 'Pinnit cannot be network-activated', 'pinnit' ),
+				array( 'response' => 200 )
+			);
+		}
+
 		Schema::install();
 	}
 );

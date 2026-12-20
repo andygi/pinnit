@@ -10,20 +10,20 @@ Collect everything in one place before touching WordPress.org. **Store actual cr
 
 | # | Item | Value / where it lives | Notes |
 |---|---|---|---|
-| 1 | WordPress.org username | `andygi` | The account that will own and manage the listing. Cannot easily be changed later — confirm before submitting. |
+| 1 | WordPress.org username | `gekode` | The account that owns and manages the listing; the submission and the Plugin Team review run under gekode. **Corrected 2026-12-20:** the 6A gate and this checklist initially recorded `andygi`, but the ZIP was submitted under gekode and the review email is addressed to gekode. |
 | 2 | WordPress.org account email | _<fill in>_ | Working address; approval and SVN instructions arrive here. |
 | 3 | WordPress.org password (web/forums) | _password manager_ | Normal WordPress.org login. |
 | 4 | SVN password | _password manager, created after approval_ | Set separately in WordPress.org account settings once the plugin is approved; used only for `svn` commits. |
 | 5 | Approved plugin slug | `pinnit` (confirmed at the 6A gate) | Generated from `Plugin Name` and shown on the submission screen; one-time change possible before review begins. |
 | 6 | Plugin directory page URL (after approval) | `https://wordpress.org/plugins/pinnit/` | **Assigned at submission (2026-12-15)**; non-operational until review approval. Becomes live at the first SVN code commit. |
-| 7 | WordPress.org profile URL | `https://profiles.wordpress.org/andygi/` | Shows the listing once published. |
+| 7 | WordPress.org profile URL | `https://profiles.wordpress.org/gekode/` | Shows the listing once published. (Account corrected 2026-12-20, see row 1.) |
 | 8 | SVN repository URL (after approval) | `https://plugins.svn.wordpress.org/pinnit/` | Emailed with approval; used for the checkout in step 4. |
 | 9 | Submission URL | `https://wordpress.org/plugins/developers/add/` | Official Add Plugin page. |
 | 10 | GitHub repository URL | `https://github.com/andygi/pinnit` | Development source of truth; stays the canonical repo. |
-| 11 | Release ZIP path (local) | `/Users/test/lavori/github/pinnit/pinnit-1.0.0.zip` (sha1 `954eb886…`) | Clean-install-tested; rebuilt 2026-12-15 with the Plugin Check fixes and the standalone-uninstall fix (see task 2 notes). **Re-uploaded to the submission page 2026-12-15** — the reviewer will see this build. |
+| 11 | Release ZIP path (local) | `/Users/test/lavori/github/pinnit/pinnit-1.0.0.zip` (sha1 `33956bb7…`) | Clean-install-tested; rebuilt 2026-12-15 with the Plugin Check fixes and the standalone-uninstall fix (see task 2 notes). **Re-uploaded to the submission page 2026-12-15** — the reviewer will see this build. Rebuilt 2026-12-20 with the review round 1 fixes; clean-install tested on the dev site (activated without errors, both tables verified, frontend rendered). Rebuilt once more after the user finalized the readme copy (`Contributors: gekode` only) — readme-only change, no code changed since the clean-install test; the ZIP's `readme.txt` verified identical to the repo. **Re-uploaded to the submission page 2026-12-20** with an Additional Information note summarizing the fixes — this is the build the reviewer sees now. |
 | 12 | SVN checkout path (local) | `/Users/test/lavori/github/pinnit/pinnit-wporg` | Separate from the Git checkout; used only for releases. |
 | 13 | Release version number | `1.0.0` | Must match the plugin header `Version:` and `Stable tag:`. |
-| 14 | Support owner (who answers the forum) | `andygi` (alone, ad-hoc cadence — 6A task 5) | Assigned in 6A task 5. |
+| 14 | Support owner (who answers the forum) | `gekode` (alone, ad-hoc cadence — 6A task 5) | Assigned in 6A task 5; follows the owner-account correction to gekode (2026-12-20, see row 1). |
 | 15 | Tooling check | 2026-12-15: svn 1.14.0, pnpm 12.21.0, Docker 29.10.1 — all working | SVN client installed; pnpm and Docker working. |
 
 **Pre-flight execution note (2026-12-15, step 1 complete except credential rows).** The 6A-tested ZIP predated the `Tested up to: 7.2` / `woocommerce` tag readme changes, so per the runbook it was rebuilt from the clean tree at `48dae03` and the clean-install test was repeated end to end on the wp-env dev site: installed as folder `pinnit`, activated, wishlist page and auto-inserted no-JS button verified logged-out, uninstalled with data preserved. (The first smoke check after the WordPress 7.2 upgrade briefly showed no auto-inserted button — leftover dev-site state from an e2e settings test that timed out mid-run, not a plugin issue; restoring `auto_insert_button` fixed it. Note for later: an interrupted e2e run can leave dev-site settings mutated.)
@@ -58,6 +58,23 @@ Collect everything in one place before touching WordPress.org. **Store actual cr
 7. **Verify publication.** Check the directory page (name, description, banner, icon, screenshots, all readme sections), install from WordPress Admin on a clean site, confirm the served version, and confirm the support forum exists.
 8. **Post-release.** Monitor the review email and the support forum; triage per the ownership decided in 6A; schedule the first "Tested up to" bump with the next WordPress release.
 
+## Review rounds
+
+### Round 1 — AUTOPREREVIEW (received 2026-12-20)
+
+The Plugin Team pended the submission with an automated pre-review (Review ID AUTOPREREVIEW, pinnit/gekode/20Dec26); the reviewer tested the submitted ZIP on Playground. **90 days to address the issues or the submission is closed.** Process constraints from the email: reply on the same email thread (never a new email or duplicate submission), keep the reply brief and to the point (no change list), and upload the corrected ZIP via the Plugin Submission page.
+
+Findings and the fixes agreed with the user (2026-12-20):
+
+1. **Description inconsistency (`readme.txt`).** The Description says guest wishlists live in the visitor's browser while the Privacy section says wishlists are stored in the site's database. Fix the copy so both sections explicitly distinguish member lists (stored in the site database) from guest lists (browser cookie only, 30-day expiry). Also fix the Installation reference to `docs/user-guide.md` "in the plugin folder": that file is not shipped in the ZIP. Point to the online walkthrough (https://www.gekode.eu/pinnit) instead; the repo `docs/` folder stays development-only.
+2. **Contributors.** `readme.txt` lists `Contributors: andygi`, but the owner account is `gekode`. Add `gekode` to the Contributors list.
+3. **Source-code access (Guidelines 1, 4).** The ZIP ships only compiled `build/` assets and the readme had no development-location link. Add a readme link to the public source repository (https://github.com/andygi/pinnit).
+4. **Network activation breaks subsites.** On multisite network activation `Schema::install()` creates tables only for the current site and `Schema::maybe_upgrade()` skips users without `manage_network`, so wishlists fail on subsites. **User decision (2026-12-20): keep the v1 single-site scope and block network activation** — detect network activation in the activation hook and deactivate with an explanatory message instead of failing.
+
+Before replying: apply all four fixes, re-run the full verification suite (`pnpm build`, `pnpm lint:js`, `pnpm lint:js:wp`, `pnpm test:js`, `pnpm test:php`, `pnpm lint:php`, `pnpm test:e2e`), rebuild and clean-install test the ZIP, re-upload it on the submission page, then send a brief reply on the review email thread. Any readme copy change follows the 6A gate principle: show the new wording to the user for approval.
+
+**Status 2026-12-20: answered.** All four fixes applied and verified (full suite green), the readme copy approved by the user, the ZIP re-uploaded on the submission page with an Additional Information note, and a brief reply sent on the thread (including the single-site scope clarification for the network-activation finding). Awaiting the reviewer's next response — on approval, proceed to the SVN steps below; on further findings, open a new round here.
+
 ## Tasks
 
 - [ ] Checklist filled in; credentials stored in a password manager. — All locally-fillable rows are filled (2026-12-15); rows 2–4 (account email, passwords) are yours to store in a password manager; step 1 pre-flight otherwise complete.
@@ -72,6 +89,7 @@ Collect everything in one place before touching WordPress.org. **Store actual cr
   - **Updating the submission:** a new ZIP can be uploaded via the Plugin Submission page before the review begins; any questions go as replies to the same email thread — never a duplicate submission.
   - Reviews are in English only; if no questions, do not reply to the acknowledgment email.
   - Official channels: guidelines https://developer.wordpress.org/plugins/wordpress-org/detailed-plugin-guidelines/ , FAQ https://developer.wordpress.org/plugins/wordpress-org/plugin-developer-faq/ , team blog https://make.wordpress.org/plugins/ .
+- [x] Review round 1 fixes applied, verified, ZIP re-uploaded, and brief reply sent on the AUTOPREREVIEW thread (see Review rounds). — Opened 2026-12-20; the 90-day window runs from the review email. **Progress 2026-12-20:** all four fixes implemented (readme.txt copy + Contributors + source link + multisite FAQ; network-activation block in `pinnit.php`; two new activation tests in `LifecycleTest`). Full suite green: `pnpm test:php` 111 tests/452 assertions, `pnpm test:js` 44, `pnpm test:e2e` 12, `pnpm lint:php` clean, PHPCS clean on all changed files (the tests ruleset still reports only the pre-existing gitignored `tests/e2e/tmp/seed.php` artifact). ZIP rebuilt and clean-install tested on the dev site (final sha1 in row 11). Also fixed `tests/e2e/global-setup.mjs` login: the WP 7.2 login page runs password-field scripts that break Playwright's `fill()`; credentials are now set via `page.evaluate()` before clicking Log In. **Readme copy approved by the user 2026-12-20** (final: `Contributors: gekode` only, per the user's edit); ZIP rebuilt with the approved readme (sha1 `33956bb7…`, row 11). **Completed 2026-12-20:** the ZIP was re-uploaded on the Plugin Submission page with the Additional Information note and the brief reply was sent on the AUTOPREREVIEW email thread. Now waiting for the reviewer's next response; on approval, continue with the SVN steps below.
 - [ ] SVN checkout, trunk staging, top-level `assets/`, version tag created and committed.
 - [ ] Publication verified end to end (page, download, clean install, support forum).
 - [ ] Release/versioning and maintenance cadence documented.

@@ -95,8 +95,12 @@ export default async function globalSetup() {
 	const page = await context.newPage();
 
 	await page.goto( `${ ADMIN_URL }/wp-login.php` );
-	await page.getByLabel( 'Username or Email Address' ).fill( 'admin' );
-	await page.getByRole( 'textbox', { name: 'Password' } ).fill( 'password' );
+	// The WP 7.2 login page runs password-field scripts that mutate the form
+	// while Playwright fills it, so set the credentials without focus events.
+	await page.evaluate( () => {
+		document.getElementById( 'user_login' ).value = 'admin';
+		document.getElementById( 'user_pass' ).value = 'password';
+	} );
 	await page.getByRole( 'button', { name: 'Log In' } ).click();
 	await page.waitForURL( /wp-admin/ );
 

@@ -36,6 +36,32 @@ class LifecycleTest extends TestCase {
 		$this->assertSame( 1, Repository::count_items( Identity::owner_for_write() ) );
 	}
 
+	public function test_activation_hook_installs_schema_on_single_site(): void {
+		// Simulate a fresh activation: no schema version, no tables.
+		Schema::uninstall();
+		delete_option( 'pinnit_schema_version' );
+
+		$this->assertSame( '', Schema::installed_version() );
+
+		do_action( 'activate_' . plugin_basename( PINNIT_FILE ), false );
+
+		$this->assertSame( PINNIT_SCHEMA_VERSION, Schema::installed_version() );
+		$this->assertNotNull( $this->table_exists( Schema::items_table() ) );
+		$this->assertNotNull( $this->table_exists( Schema::shares_table() ) );
+	}
+
+	public function test_activation_hook_network_flag_on_single_site_still_installs(): void {
+		// is_multisite() is false in this suite, so the network-activation
+		// guard must not trigger even with the network flag set. The multisite
+		// branch itself cannot run in a single-site test environment.
+		Schema::uninstall();
+		delete_option( 'pinnit_schema_version' );
+
+		do_action( 'activate_' . plugin_basename( PINNIT_FILE ), true );
+
+		$this->assertSame( PINNIT_SCHEMA_VERSION, Schema::installed_version() );
+	}
+
 	public function test_uninstall_without_optin_retains_data(): void {
 		$user_id = self::factory()->user->create();
 		$post_id = self::factory()->post->create();
