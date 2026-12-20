@@ -210,8 +210,8 @@ importers:
         specifier: ^12.3.0
         version: 12.3.0(@types/node@26.6.11)(supports-color@7.2.0)
       '@wordpress/i18n':
-        specifier: ^7.3.0
-        version: 7.3.0
+        specifier: ^7.4.1
+        version: 7.4.1
       '@wordpress/scripts':
         specifier: ^37.3.0
         version: 37.3.0(977680d0b997144e31a5ac6413804b1c)
@@ -2785,12 +2785,16 @@ packages:
     resolution: {integrity: sha512-qeh1gFVg1jS4/XVnQeUDSPwBDmMYpDzYDJ9r4PwUbabwmk+Ng2uMwuD08VeMiGobdC/de2uyJJNaDn003i1TFQ==}
     engines: {node: '>=22.13.0'}
 
+  '@wordpress/hooks@5.4.1':
+    resolution: {integrity: sha512-bGBbOg29fi240SRjdJlztA03qNxJPkWaeu7l47TCuN36ZsLDu/7Npb1YYmjbbDklpNleWpks65Hu1zHDHd0JbA==}
+    engines: {node: '>=22.13.0'}
+
   '@wordpress/html-entities@5.3.0':
     resolution: {integrity: sha512-SVXvl792OcjKqgPsWmVs9z9OJWpkeU7iBudkPC8PhJlrDU88RW79jVKxVkCOQaQU/l3GIi+xObJmuvhHQZ1mjw==}
     engines: {node: '>=22.13.0'}
 
-  '@wordpress/i18n@7.3.0':
-    resolution: {integrity: sha512-c522e+jsjnuT0RWwb+m854H6/oQIDY1QGXBoXuxh9ROiiiSTiMtp24Ebk5AggWRSk1BXwSIdHU67YDj+awlJTw==}
+  '@wordpress/i18n@7.4.1':
+    resolution: {integrity: sha512-wdEPdQXtE+3eWrK640m4oR/aO8kMbezKx4incFbR3a0EjCDSMgon8lyVNqQNyTqhPsIiW7fG37s1XdGSeWKXQw==}
     engines: {node: '>=22.13.0'}
     hasBin: true
 
@@ -10206,11 +10210,11 @@ snapshots:
   '@wordpress/a11y@5.3.0':
     dependencies:
       '@wordpress/dom-ready': 5.3.0
-      '@wordpress/i18n': 7.3.0
+      '@wordpress/i18n': 7.4.1
 
   '@wordpress/api-fetch@8.3.0':
     dependencies:
-      '@wordpress/i18n': 7.3.0
+      '@wordpress/i18n': 7.4.1
       '@wordpress/private-apis': 3.3.0
       '@wordpress/url': 5.3.0
 
@@ -10257,7 +10261,7 @@ snapshots:
       '@wordpress/global-styles-engine': 2.3.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@wordpress/hooks': 5.3.0
       '@wordpress/html-entities': 5.3.0
-      '@wordpress/i18n': 7.3.0
+      '@wordpress/i18n': 7.4.1
       '@wordpress/icons': 21.1.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@wordpress/image-cropper': 2.3.0(@date-fns/tz@1.5.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@wordpress/interactivity': 8.3.0
@@ -10308,7 +10312,7 @@ snapshots:
       '@wordpress/element': 10.3.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@wordpress/hooks': 5.3.0
       '@wordpress/html-entities': 5.3.0
-      '@wordpress/i18n': 7.3.0
+      '@wordpress/i18n': 7.4.1
       '@wordpress/is-shallow-equal': 6.3.0
       '@wordpress/keycodes': 5.3.0
       '@wordpress/private-apis': 3.3.0
@@ -10337,7 +10341,7 @@ snapshots:
       '@wordpress/components': 45.1.0(@date-fns/tz@1.5.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@wordpress/data': 11.3.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@wordpress/element': 10.3.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@wordpress/i18n': 7.3.0
+      '@wordpress/i18n': 7.4.1
       '@wordpress/icons': 21.1.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@wordpress/keyboard-shortcuts': 6.3.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@wordpress/keycodes': 5.3.0
@@ -10369,7 +10373,7 @@ snapshots:
       '@wordpress/escape-html': 4.3.0
       '@wordpress/hooks': 5.3.0
       '@wordpress/html-entities': 5.3.0
-      '@wordpress/i18n': 7.3.0
+      '@wordpress/i18n': 7.4.1
       '@wordpress/icons': 21.1.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@wordpress/is-shallow-equal': 6.3.0
       '@wordpress/keycodes': 5.3.0
@@ -10455,7 +10459,7 @@ snapshots:
       '@wordpress/deprecated': 5.3.0
       '@wordpress/element': 10.3.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@wordpress/hooks': 5.3.0
-      '@wordpress/i18n': 7.3.0
+      '@wordpress/i18n': 7.4.1
       '@wordpress/icons': 21.1.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@wordpress/kebab-case': 2.3.0
       '@wordpress/keycodes': 5.3.0
@@ -10596,7 +10600,7 @@ snapshots:
     dependencies:
       '@wordpress/blocks': 17.3.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@wordpress/data': 11.3.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@wordpress/i18n': 7.3.0
+      '@wordpress/i18n': 7.4.1
       '@wordpress/private-apis': 3.3.0
       '@wordpress/style-engine': 3.3.0
       colord: 2.14.1
@@ -10609,12 +10613,14 @@ snapshots:
 
   '@wordpress/hooks@5.3.0': {}
 
+  '@wordpress/hooks@5.4.1': {}
+
   '@wordpress/html-entities@5.3.0': {}
 
-  '@wordpress/i18n@7.3.0':
+  '@wordpress/i18n@7.4.1':
     dependencies:
       '@tannin/sprintf': 1.3.4
-      '@wordpress/hooks': 5.3.0
+      '@wordpress/hooks': 5.4.1
       gettext-parser: 1.4.0
       tannin: 1.2.0
 
@@ -10630,7 +10636,7 @@ snapshots:
     dependencies:
       '@wordpress/components': 45.1.0(@date-fns/tz@1.5.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@wordpress/element': 10.3.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@wordpress/i18n': 7.3.0
+      '@wordpress/i18n': 7.4.1
       dequal: 2.0.3
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
@@ -10664,7 +10670,7 @@ snapshots:
 
   '@wordpress/keycodes@5.3.0':
     dependencies:
-      '@wordpress/i18n': 7.3.0
+      '@wordpress/i18n': 7.4.1
 
   '@wordpress/notices@6.3.0(@date-fns/tz@1.5.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
@@ -10673,7 +10679,7 @@ snapshots:
       '@wordpress/data': 11.3.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@wordpress/deprecated': 5.3.0
       '@wordpress/element': 10.3.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@wordpress/i18n': 7.3.0
+      '@wordpress/i18n': 7.4.1
       '@wordpress/private-apis': 3.3.0
       '@wordpress/ui': 0.28.0(@date-fns/tz@1.5.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       clsx: 2.1.1
@@ -10703,7 +10709,7 @@ snapshots:
       '@wordpress/data': 11.3.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@wordpress/deprecated': 5.3.0
       '@wordpress/element': 10.3.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@wordpress/i18n': 7.3.0
+      '@wordpress/i18n': 7.4.1
       '@wordpress/icons': 21.1.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@wordpress/private-apis': 3.3.0
       react: 19.3.1
@@ -10750,7 +10756,7 @@ snapshots:
       '@wordpress/dom': 5.3.0
       '@wordpress/element': 10.3.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@wordpress/escape-html': 4.3.0
-      '@wordpress/i18n': 7.3.0
+      '@wordpress/i18n': 7.4.1
       '@wordpress/keycodes': 5.3.0
       '@wordpress/private-apis': 3.3.0
       colord: 2.14.1
@@ -10867,7 +10873,7 @@ snapshots:
       '@wordpress/compose': 9.3.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@wordpress/data': 11.3.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@wordpress/element': 10.3.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@wordpress/i18n': 7.3.0
+      '@wordpress/i18n': 7.4.1
       '@wordpress/url': 5.3.0
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
@@ -10941,7 +10947,7 @@ snapshots:
       '@wordpress/a11y': 5.3.0
       '@wordpress/compose': 9.3.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@wordpress/element': 10.3.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@wordpress/i18n': 7.3.0
+      '@wordpress/i18n': 7.4.1
       '@wordpress/icons': 21.1.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@wordpress/keycodes': 5.3.0
       '@wordpress/primitives': 5.3.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -10969,7 +10975,7 @@ snapshots:
       '@wordpress/compose': 9.3.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@wordpress/data': 11.3.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@wordpress/element': 10.3.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@wordpress/i18n': 7.3.0
+      '@wordpress/i18n': 7.4.1
       '@wordpress/private-apis': 3.3.0
       '@wordpress/video-conversion': 0.12.0
       '@wordpress/vips': 5.3.0
