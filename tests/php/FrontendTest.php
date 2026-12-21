@@ -18,6 +18,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
+ * Tests for the Frontend component.
+ *
  * @covers \Pinnit\Frontend
  */
 class FrontendTest extends TestCase {

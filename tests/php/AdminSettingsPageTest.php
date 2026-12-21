@@ -15,6 +15,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
+ * Tests for the AdminSettingsPage component.
+ *
  * @covers \Pinnit\Admin_Settings_Page
  */
 class AdminSettingsPageTest extends TestCase {

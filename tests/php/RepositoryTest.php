@@ -15,10 +15,15 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
+ * Tests for the Repository component.
+ *
  * @covers \Pinnit\Repository
  */
 class RepositoryTest extends TestCase {
 
+	/**
+	 * Test: add remove and list roundtrip.
+	 */
 	public function test_add_remove_and_list_roundtrip(): void {
 		$user_id = self::factory()->user->create();
 		$first   = self::factory()->post->create( array( 'post_date' => '2026-01-02 00:00:00' ) );
@@ -39,6 +44,9 @@ class RepositoryTest extends TestCase {
 		$this->assertSame( 1, Repository::count_items( $owner ) );
 	}
 
+	/**
+	 * Test: adding twice is idempotent.
+	 */
 	public function test_adding_twice_is_idempotent(): void {
 		$user_id = self::factory()->user->create();
 		$post_id = self::factory()->post->create();
@@ -51,6 +59,9 @@ class RepositoryTest extends TestCase {
 		$this->assertSame( 1, Repository::count_items( $owner ) );
 	}
 
+	/**
+	 * Test: pagination is bounded.
+	 */
 	public function test_pagination_is_bounded(): void {
 		$user_id = self::factory()->user->create();
 
@@ -84,6 +95,9 @@ class RepositoryTest extends TestCase {
 		$this->assertSame( Repository::MAX_PER_PAGE, $oversized['per_page'] );
 	}
 
+	/**
+	 * Test: invalid items are rejected with structured errors.
+	 */
 	public function test_invalid_items_are_rejected_with_structured_errors(): void {
 		$user_id = self::factory()->user->create();
 		wp_set_current_user( $user_id );
@@ -99,6 +113,9 @@ class RepositoryTest extends TestCase {
 		$this->assertSame( 404, $error->get_error_data()['status'] );
 	}
 
+	/**
+	 * Test: disallowed post types are rejected.
+	 */
 	public function test_disallowed_post_types_are_rejected(): void {
 		$user_id = self::factory()->user->create();
 		$page_id = self::factory()->post->create( array( 'post_type' => 'page' ) );
