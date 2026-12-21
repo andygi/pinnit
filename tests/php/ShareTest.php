@@ -17,6 +17,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
+ * Tests for the Share component.
+ *
  * @covers \Pinnit\REST_Controller
  * @covers \Pinnit\Identity
  * @covers \Pinnit\Share_View

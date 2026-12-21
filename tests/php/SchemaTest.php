@@ -14,10 +14,15 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
+ * Tests for the Schema component.
+ *
  * @covers \Pinnit\Schema
  */
 class SchemaTest extends TestCase {
 
+	/**
+	 * Test: install creates tables with unique constraints.
+	 */
 	public function test_install_creates_tables_with_unique_constraints(): void {
 		global $wpdb;
 
@@ -36,6 +41,9 @@ class SchemaTest extends TestCase {
 		$this->assertSame( '1', Schema::installed_version() );
 	}
 
+	/**
+	 * Test: install is idempotent.
+	 */
 	public function test_install_is_idempotent(): void {
 		$before = $this->items_row_count();
 
@@ -46,6 +54,9 @@ class SchemaTest extends TestCase {
 		$this->assertSame( '1', Schema::installed_version() );
 	}
 
+	/**
+	 * Test: install preserves existing rows.
+	 */
 	public function test_install_preserves_existing_rows(): void {
 		global $wpdb;
 
@@ -66,6 +77,9 @@ class SchemaTest extends TestCase {
 		$this->assertSame( '1', Schema::installed_version() );
 	}
 
+	/**
+	 * Test: upgrade runs when version is stale.
+	 */
 	public function test_upgrade_runs_when_version_is_stale(): void {
 		global $wpdb;
 
@@ -81,6 +95,9 @@ class SchemaTest extends TestCase {
 		);
 	}
 
+	/**
+	 * Test: uninstall drops tables and retention is explicit.
+	 */
 	public function test_uninstall_drops_tables_and_retention_is_explicit(): void {
 		Schema::uninstall();
 
@@ -89,6 +106,9 @@ class SchemaTest extends TestCase {
 		$this->assertNull( $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', Schema::shares_table() ) ) );
 	}
 
+	/**
+	 * Number of rows currently stored in the items table.
+	 */
 	private function items_row_count(): int {
 		global $wpdb;
 

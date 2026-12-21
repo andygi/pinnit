@@ -18,11 +18,16 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
+ * Tests for the Identity component.
+ *
  * @covers \Pinnit\Identity
  * @covers \Pinnit\Owner
  */
 class IdentityTest extends TestCase {
 
+	/**
+	 * Test: logged in owner is derived server side.
+	 */
 	public function test_logged_in_owner_is_derived_server_side(): void {
 		$user_id = self::factory()->user->create();
 		wp_set_current_user( $user_id );
@@ -36,6 +41,9 @@ class IdentityTest extends TestCase {
 		$this->assertFalse( $owner->is_read_only() );
 	}
 
+	/**
+	 * Test: posted owner ids are ignored.
+	 */
 	public function test_posted_owner_ids_are_ignored(): void {
 		$user_id = self::factory()->user->create();
 		wp_set_current_user( $user_id );
@@ -49,6 +57,9 @@ class IdentityTest extends TestCase {
 		$this->assertSame( $user_id, $owner->user_id() );
 	}
 
+	/**
+	 * Test: guest owner requires valid token.
+	 */
 	public function test_guest_owner_requires_valid_token(): void {
 		wp_set_current_user( 0 );
 
@@ -62,6 +73,9 @@ class IdentityTest extends TestCase {
 		$this->assertInstanceOf( \WP_Error::class, Identity::owner_for_write() );
 	}
 
+	/**
+	 * Test: valid guest token resolves owner.
+	 */
 	public function test_valid_guest_token_resolves_owner(): void {
 		wp_set_current_user( 0 );
 		$token                             = Identity::generate_token();
@@ -75,6 +89,9 @@ class IdentityTest extends TestCase {
 		$this->assertSame( 64, strlen( $owner->ref() ), 'Only the hash is stored, never the token.' );
 	}
 
+	/**
+	 * Test: guest lists disabled fails closed.
+	 */
 	public function test_guest_lists_disabled_fails_closed(): void {
 		wp_set_current_user( 0 );
 		Settings::save( array( 'guest_lists_enabled' => false ) );
@@ -88,6 +105,9 @@ class IdentityTest extends TestCase {
 		$this->assertSame( 'pinnit_login_required', $error->get_error_code() );
 	}
 
+	/**
+	 * Test: token generation and verification.
+	 */
 	public function test_token_generation_and_verification(): void {
 		$token = Identity::generate_token();
 
@@ -100,6 +120,9 @@ class IdentityTest extends TestCase {
 		$this->assertFalse( Identity::verify_token( Identity::hash_token( $token ), $other ) );
 	}
 
+	/**
+	 * Test: share id grants read only owner.
+	 */
 	public function test_share_id_grants_read_only_owner(): void {
 		$user_id = self::factory()->user->create();
 		wp_set_current_user( $user_id );
@@ -127,6 +150,9 @@ class IdentityTest extends TestCase {
 		$this->assertFalse( Identity::revoke_share( $shared, $share_id ) );
 	}
 
+	/**
+	 * Test: invalid share ids are rejected.
+	 */
 	public function test_invalid_share_ids_are_rejected(): void {
 		$error = Identity::owner_for_share( '../etc/passwd' );
 		$this->assertInstanceOf( \WP_Error::class, $error );
@@ -136,6 +162,9 @@ class IdentityTest extends TestCase {
 		$this->assertSame( 'pinnit_invalid_share', $error->get_error_code() );
 	}
 
+	/**
+	 * Test: owner can revoke share.
+	 */
 	public function test_owner_can_revoke_share(): void {
 		$user_id = self::factory()->user->create();
 		wp_set_current_user( $user_id );
@@ -148,6 +177,9 @@ class IdentityTest extends TestCase {
 		$this->assertInstanceOf( \WP_Error::class, Identity::owner_for_share( $share_id ) );
 	}
 
+	/**
+	 * Test: ownership isolation between users.
+	 */
 	public function test_ownership_isolation_between_users(): void {
 		global $wpdb;
 
