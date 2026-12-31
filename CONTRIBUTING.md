@@ -34,6 +34,17 @@ CI (`.github/workflows/ci.yml`) runs the same commands — keep them green local
 
 This repository requires pull requests to `main` — direct pushes are blocked. Fork or branch, make your change, run the checks above, and open a PR describing what and why.
 
+## Documentation
+
+Project documentation lives in [`docs/`](docs/):
+
+- `user-guide.md` — plain-language guide for site administrators
+- `api.md` — REST API reference (`pinnit/v1`)
+- `data-model.md` — database schema and data model
+- `frontend.md` — frontend architecture notes
+- `threat-model.md` — security and threat model
+- `screenshots/` — screenshots used in the documentation
+
 ## Planning
 
-Improvements and fixes for the next release are collected in the [improvement backlog](../planning/07-NEXT-RELEASE.md). You can also open a GitHub issue using the issue template.
+Improvements and fixes for the next release are collected in the [improvement backlog](planning/07-NEXT-RELEASE.md). You can also open a GitHub issue using the issue template.

@@ -19,4 +19,4 @@ Does this change anything visitors or site owners will notice? If yes, describe 
 
 ## Notes
 
-Maintainers collect improvements in the [release backlog](../blob/main/planning/07-NEXT-RELEASE.md). Nothing is scheduled for release until the maintainer freezes the scope.
+Maintainers collect improvements in the [release backlog](https://github.com/andygi/pinnit/blob/main/planning/07-NEXT-RELEASE.md). Nothing is scheduled for release until the maintainer freezes the scope.
