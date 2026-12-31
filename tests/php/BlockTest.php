@@ -14,6 +14,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
+ * Tests for the Block component.
+ *
  * @covers \Pinnit\Block
  */
 class BlockTest extends TestCase {

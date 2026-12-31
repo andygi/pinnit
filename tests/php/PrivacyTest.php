@@ -16,6 +16,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
+ * Tests for the Privacy component.
+ *
  * @covers \Pinnit\Privacy
  */
 class PrivacyTest extends TestCase {

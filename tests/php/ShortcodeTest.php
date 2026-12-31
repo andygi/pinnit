@@ -16,6 +16,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
+ * Tests for the Shortcode component.
+ *
  * @covers \Pinnit\Shortcodes
  */
 class ShortcodeTest extends TestCase {

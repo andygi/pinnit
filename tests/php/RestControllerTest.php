@@ -16,6 +16,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
+ * Tests for the RestController component.
+ *
  * @covers \Pinnit\REST_Controller
  */
 class RestControllerTest extends TestCase {
@@ -458,10 +460,10 @@ class RestControllerTest extends TestCase {
 	/**
 	 * Dispatch a REST request against the plugin namespace.
 	 *
-	 * @param string                $method HTTP method.
-	 * @param string                $route  Route path.
-	 * @param array<string, mixed>  $params Query params.
-	 * @param string|null           $body   Raw JSON body.
+	 * @param string               $method HTTP method.
+	 * @param string               $route  Route path.
+	 * @param array<string, mixed> $params Query params.
+	 * @param string|null          $body   Raw JSON body.
 	 * @return \WP_REST_Response
 	 */
 	private function dispatch( string $method, string $route, array $params = array(), ?string $body = null ) {
@@ -479,8 +481,8 @@ class RestControllerTest extends TestCase {
 	/**
 	 * Seed items through the repository as a given user.
 	 *
-	 * @param int       $user_id User ID.
-	 * @param int[]     $items   Post IDs.
+	 * @param int   $user_id User ID.
+	 * @param int[] $items   Post IDs.
 	 * @return void
 	 */
 	private function add_items_via_repository( int $user_id, array $items ): void {
