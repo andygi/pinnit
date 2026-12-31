@@ -422,8 +422,14 @@ final class Frontend {
 		);
 
 		if ( $total > count( $items ) ) {
-			// translators: %d: number of additional items on later pages.
-			$out .= '<p class="pinnit-list-fallback__more">' . esc_html( sprintf( __( '%d more items on later pages.', 'pinnit' ), $total - count( $items ) ) ) . '</p>';
+			$remaining = $total - count( $items );
+			$out      .= '<p class="pinnit-list-fallback__more">' . esc_html(
+				sprintf(
+					/* translators: %d: number of additional items on later pages. */
+					_n( '%d more item on a later page.', '%d more items on later pages.', $remaining, 'pinnit' ),
+					$remaining
+				)
+			) . '</p>';
 		}
 
 		return $out;
